@@ -1485,6 +1485,7 @@
     let activeDmRoomId = null;
     let unsubChat = null, unsubSummaries = null, unsubVault = null, unsubUsers = null, unsubDmReqs = null, unsubNameReqs = null;
     let allUsers = [];
+    const mutedUidsSet = new Set();
     let dmRequests = [];
     let nameRequests = [];
     let libraryFilter = 'الكل';
@@ -3460,10 +3461,11 @@
     loadAiSessions();
 
     // ==================== TEACHER ADMIN PANEL ====================
-    $('btn-open-admin').addEventListener('click', () => {
-      renderAdminStudents();
-      renderAdminNameRequests();
-      $('admin-modal').classList.remove('hidden');
+    $('btn-open-admin')?.addEventListener('click', () => {
+      $('admin-modal')?.classList.remove('hidden');
+      try { if (typeof subscribeMutedUsers === 'function') subscribeMutedUsers(); } catch {}
+      try { renderAdminStudents(); } catch (e) { console.warn('renderAdminStudents:', e); }
+      try { renderAdminNameRequests(); } catch (e) { console.warn('renderAdminNameRequests:', e); }
     });
     $('btn-close-admin').addEventListener('click', () => $('admin-modal').classList.add('hidden'));
 
@@ -3523,7 +3525,7 @@
           <td class="py-2.5 px-3 font-mono text-purple-200/75">${escapeHtml(u.studentId || '—')}</td>
           <td class="py-2.5 px-3 text-purple-200/80">${u.role === 'teacher' ? 'أستاذ' : 'طالب'}</td>
           <td class="py-2.5 px-3 flex flex-wrap gap-1.5">
-            ${u.uid !== currentUser.uid && u.role !== 'teacher' ? `<button type="button" data-mute-uid="${escapeHtml(u.uid)}" class="px-2.5 py-1 rounded-lg ${mutedUidsSet.has(u.uid) ? 'bg-emerald-600/30 text-emerald-200 border border-emerald-400/30' : 'bg-rose-600/25 text-rose-200 border border-rose-400/30'} text-[11px] font-bold cursor-pointer">${mutedUidsSet.has(u.uid) ? 'فك الكتم' : 'كتم'}</button>` : ''}
+            ${u.uid !== currentUser?.uid && u.role !== 'teacher' ? `<button type="button" data-mute-uid="${escapeHtml(u.uid)}" class="px-2.5 py-1 rounded-lg ${mutedUidsSet.has(u.uid) ? 'bg-emerald-600/30 text-emerald-200 border border-emerald-400/30' : 'bg-rose-600/25 text-rose-200 border border-rose-400/30'} text-[11px] font-bold cursor-pointer">${mutedUidsSet.has(u.uid) ? 'فك الكتم' : 'كتم'}</button>` : ''}
             ${u.uid !== currentUser.uid ? `<button type="button" data-dm-direct="${u.uid}" class="px-2.5 py-1 rounded-lg bg-violet-600/35 hover:bg-violet-600/55 text-white font-bold cursor-pointer">مراسلة مباشرة</button>` : '—'}
           </td>
         </tr>
@@ -6627,7 +6629,6 @@
     });
 
     // Live Mute List stored in chessGames/portal_muted_users (works immediately with existing Firestore rules!)
-    const mutedUidsSet = new Set();
     let unsubMutedList = null;
 
     function subscribeMutedUsers() {
