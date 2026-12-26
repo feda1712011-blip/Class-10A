@@ -885,7 +885,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="btn-mafia-start" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-amber-600 hover:brightness-110 text-xs font-extrabold text-white cursor-pointer shadow-lg">ابدأ المجلس</button>
-                <a id="btn-mafia-mic" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/35 text-[11px] font-extrabold text-emerald-200">🎙️ دخول مايك الغرفة</a>
+                <button type="button" id="btn-mafia-mic" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/40 text-[11px] font-extrabold text-emerald-100 cursor-pointer">🎙️ مايك الغرفة (مباشر)</button>
               </div>
             </div>
 
@@ -1083,19 +1083,33 @@
   </div>
 
   <!-- ==================== MODAL: JITSI CALL (Top Bar Trigger) ==================== -->
-  <div id="call-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-    <div class="glass-card w-full max-w-5xl h-[85vh] rounded-3xl overflow-hidden flex flex-col">
-      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <h3 class="text-sm font-extrabold text-white">مكالمة صفّنا الجماعية (صوت وفيديو)</h3>
+  <div id="call-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-card w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col border border-violet-400/30 shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
+      <div class="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="rtc-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <div class="min-w-0">
+            <h3 id="call-modal-title" class="text-sm font-extrabold text-white truncate">مكالمة صوتية مباشرة</h3>
+            <p id="rtc-status-text" class="text-[11px] text-purple-200/75">جاري الاتصال من المتصفح مباشرة...</p>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <a id="jitsi-external-link" href="https://meet.jit.si/Saffana-Class-10A-Jordan" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs text-purple-100 hover:bg-white/10">فتح بنافذة مستقلة</a>
-          <button type="button" id="btn-close-call" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-bold cursor-pointer">إنهاء</button>
-        </div>
+        <span id="rtc-count-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-extrabold text-emerald-200 shrink-0">1 متصل</span>
       </div>
-      <div id="jitsi-container" class="flex-1 bg-black/60"></div>
+
+      <div class="p-5 space-y-4 bg-gradient-to-b from-[#1a0f2e]/90 to-[#0e081c]/95">
+        <div id="rtc-peers-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 min-h-[150px]"></div>
+        <div id="rtc-audio-bin" class="hidden"></div>
+        <p class="text-[11px] text-purple-200/60 text-center">مكالمة صوتية مباشرة عبر المتصفح (WebRTC) — بدون تحميل أي برنامج أو إضافة.</p>
+      </div>
+
+      <div class="px-5 py-4 border-t border-white/[0.08] flex items-center justify-center gap-3 bg-black/30">
+        <button type="button" id="btn-rtc-mute" class="px-5 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-500 text-xs font-extrabold text-white cursor-pointer flex items-center gap-2 shadow-lg">
+          <span>🎙️</span><span id="rtc-mute-label">كتم المايك</span>
+        </button>
+        <button type="button" id="btn-close-call" class="px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white cursor-pointer flex items-center gap-2 shadow-lg">
+          <span>📞</span><span>إنهاء / مغادرة</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1908,15 +1922,7 @@
         const roomName = inPrivateDm
           ? `Saffana-10A-DM-${String(activeDmRoomId).replace(/[^a-zA-Z0-9_-]/g, '')}`
           : JITSI_ROOM_NAME;
-        const displayName = encodeURIComponent(currentUser?.name || 'طالب');
-        const url = `https://meet.jit.si/${roomName}#userInfo.displayName="${displayName}"`;
-        const cont = $('jitsi-container');
-        if (cont) cont.innerHTML = `<iframe id="jitsi-iframe" src="${url}" allow="camera; microphone; fullscreen; display-capture; autoplay" class="w-full h-full border-0"></iframe>`;
-        const ext = $('call-external-link');
-        if (ext) ext.href = `https://meet.jit.si/${roomName}`;
-        const modalTitle = $('call-modal-title');
-        if (modalTitle) modalTitle.textContent = inPrivateDm ? `مكالمة خاصة مع ${activeDmPeer.name}` : 'مكالمة الصف الجماعية';
-        $('call-modal').classList.remove('hidden');
+        startNativeVoiceCall(roomName, inPrivateDm ? `مكالمة خاصة مع ${activeDmPeer.name}` : 'مكالمة الصف الجماعية');
         try {
           activeMessagesCol().add({
             senderId: currentUser.uid,
@@ -1931,10 +1937,234 @@
         } catch {}
       });
     });
-    $('btn-close-call').addEventListener('click', () => {
-      $('jitsi-container').innerHTML = '';
-      $('call-modal').classList.add('hidden');
+    // ==================== NATIVE IN-BROWSER WEBRTC VOICE CALLS (ZERO APPS / ZERO EXTENSIONS) ====================
+    const RTC_CFG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    };
+    const rtcState = {
+      active: false, roomId: '', stream: null, muted: false,
+      pcs: {}, peersMeta: {}, unsubRoom: null, unsubSig: null
+    };
+
+    function rtcSafeId(raw) {
+      return String(raw || 'class10a').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60);
+    }
+
+    function renderRtcPeers() {
+      const grid = $('rtc-peers-grid');
+      const badge = $('rtc-count-badge');
+      if (!grid) return;
+      const entries = Object.entries(rtcState.peersMeta);
+      if (badge) badge.textContent = `${entries.length} متصل`;
+      grid.innerHTML = entries.map(([uid, info]) => {
+        const isMe = uid === currentUser?.uid;
+        const connected = isMe || rtcState.pcs[uid]?.connectionState === 'connected' || rtcState.pcs[uid]?.iceConnectionState === 'connected';
+        const initials = (info.name || 'ط').trim().slice(0, 1);
+        return `<div class="p-3 rounded-2xl bg-white/[0.04] border ${connected ? 'border-emerald-400/45 shadow-[0_0_16px_rgba(16,185,129,0.2)]' : 'border-white/10'} flex flex-col items-center text-center gap-1.5">
+          <div class="w-12 h-12 rounded-full bg-gradient-to-br ${isMe ? 'from-violet-500 to-amber-500' : 'from-purple-600 to-sky-600'} flex items-center justify-center text-lg font-extrabold text-white ring-2 ${info.muted ? 'ring-rose-400/70' : 'ring-emerald-400/70'}">${escapeHtml(initials)}</div>
+          <span class="text-xs font-extrabold text-white truncate max-w-full">${escapeHtml(info.name || 'طالب')}${isMe ? ' (أنت)' : ''}</span>
+          <span class="text-[10px] font-bold ${info.muted ? 'text-rose-300' : (connected ? 'text-emerald-300' : 'text-amber-300')}">${info.muted ? '🔇 مكتوم' : (connected ? '🎙️ متصل' : '⏳ جاري الربط')}</span>
+        </div>`;
+      }).join('') || '<p class="col-span-full text-center text-purple-200/60 text-xs py-6">بانتظار دخول المشاركين...</p>';
+    }
+
+    async function rtcSendSignal(toUid, payload) {
+      if (!rtcState.active || !currentUser?.uid) return;
+      try {
+        await db.collection('chessGames').add({
+          gameType: 'rtc_sig',
+          roomId: rtcState.roomId,
+          from: currentUser.uid,
+          to: toUid,
+          payloadJson: JSON.stringify(payload),
+          ts: Date.now()
+        });
+      } catch {}
+    }
+
+    function rtcGetOrCreatePC(remoteUid) {
+      if (rtcState.pcs[remoteUid]) return rtcState.pcs[remoteUid];
+      const pc = new RTCPeerConnection(RTC_CFG);
+      rtcState.pcs[remoteUid] = pc;
+      if (rtcState.stream) {
+        rtcState.stream.getTracks().forEach(t => pc.addTrack(t, rtcState.stream));
+      }
+      pc.onicecandidate = e => {
+        if (e.candidate) rtcSendSignal(remoteUid, { type: 'ice', candidate: e.candidate.toJSON() });
+      };
+      pc.ontrack = e => {
+        const bin = $('rtc-audio-bin');
+        if (!bin) return;
+        let audio = $('rtc-aud-' + remoteUid);
+        if (!audio) {
+          audio = document.createElement('audio');
+          audio.id = 'rtc-aud-' + remoteUid;
+          audio.autoplay = true;
+          audio.playsInline = true;
+          bin.appendChild(audio);
+        }
+        audio.srcObject = e.streams[0];
+        audio.play().catch(() => {});
+        renderRtcPeers();
+      };
+      pc.onconnectionstatechange = () => renderRtcPeers();
+      pc.oniceconnectionstatechange = () => renderRtcPeers();
+      return pc;
+    }
+
+    async function rtcHandleSignalDoc(docId, data) {
+      if (!rtcState.active || data.to !== currentUser?.uid) return;
+      const fromUid = data.from;
+      let payload;
+      try { payload = JSON.parse(data.payloadJson || '{}'); } catch { return; }
+      try {
+        const pc = rtcGetOrCreatePC(fromUid);
+        if (payload.type === 'offer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          await rtcSendSignal(fromUid, { type: 'answer', sdp: pc.localDescription });
+        } else if (payload.type === 'answer') {
+          if (pc.signalingState === 'have-local-offer') {
+            await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+          }
+        } else if (payload.type === 'ice' && payload.candidate) {
+          await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
+        }
+      } catch (err) {
+        console.warn('rtc signal err:', err);
+      } finally {
+        db.collection('chessGames').doc(docId).delete().catch(() => {});
+      }
+    }
+
+    async function startNativeVoiceCall(roomName, title = 'مكالمة صوتية مباشرة') {
+      if (!currentUser?.uid) return showToast('سجّل دخولك أولاً', 'error');
+      await stopNativeVoiceCall(false);
+      const roomId = rtcSafeId(roomName);
+      rtcState.active = true;
+      rtcState.roomId = roomId;
+      rtcState.muted = false;
+      $('call-modal-title').textContent = title;
+      $('rtc-status-text').textContent = 'اسمح باستخدام المايك من المتصفح للانضمام...';
+      $('rtc-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+      $('rtc-mute-label').textContent = 'كتم المايك';
+      $('call-modal').classList.remove('hidden');
+
+      try {
+        rtcState.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+      } catch (err) {
+        $('rtc-status-text').textContent = 'تعذّر الوصول للمايك — فعّل إذن الميكروفون في المتصفح!';
+        showToast('اسمح باستخدام الميكروفون من المتصفح ثم أعد المحاولة', 'error');
+        return;
+      }
+
+      const myName = currentUser?.name || currentUser?.displayName || 'طالب';
+      const roomRef = db.collection('chessGames').doc('call_' + roomId);
+      const myPeerObj = { name: myName, muted: false, ts: Date.now() };
+      rtcState.peersMeta = { [currentUser.uid]: myPeerObj };
+      renderRtcPeers();
+
+      try {
+        const snap = await roomRef.get();
+        const prevPeers = (snap.exists && snap.data().peers) ? snap.data().peers : {};
+        await roomRef.set({
+          gameType: 'webrtc_call',
+          roomId,
+          peers: { ...prevPeers, [currentUser.uid]: myPeerObj },
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      } catch {}
+
+      $('rtc-status-text').textContent = 'متصل بالمكالمة — تقدر تحكي مباشرة الآن!';
+      $('rtc-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+
+      // Listen for signaling messages addressed to me
+      rtcState.unsubSig = db.collection('chessGames')
+        .where('gameType', '==', 'rtc_sig')
+        .where('roomId', '==', roomId)
+        .where('to', '==', currentUser.uid)
+        .onSnapshot(snap => {
+          snap.docChanges().forEach(ch => {
+            if (ch.type === 'added') rtcHandleSignalDoc(ch.doc.id, ch.doc.data());
+          });
+        });
+
+      // Listen for peers joining/leaving
+      rtcState.unsubRoom = roomRef.onSnapshot(doc => {
+        if (!doc.exists || !rtcState.active) return;
+        const peers = doc.data().peers || {};
+        rtcState.peersMeta = peers;
+        // Connect to new peers (tie-breaker: lower uid sends offer)
+        Object.keys(peers).forEach(async rUid => {
+          if (rUid === currentUser.uid) return;
+          if (!rtcState.pcs[rUid] && currentUser.uid < rUid) {
+            const pc = rtcGetOrCreatePC(rUid);
+            try {
+              const offer = await pc.createOffer();
+              await pc.setLocalDescription(offer);
+              await rtcSendSignal(rUid, { type: 'offer', sdp: pc.localDescription });
+            } catch {}
+          }
+        });
+        // Remove peers who left
+        Object.keys(rtcState.pcs).forEach(rUid => {
+          if (!peers[rUid]) {
+            try { rtcState.pcs[rUid].close(); } catch {}
+            delete rtcState.pcs[rUid];
+            $('rtc-aud-' + rUid)?.remove();
+          }
+        });
+        renderRtcPeers();
+      });
+    }
+
+    async function stopNativeVoiceCall(hideModal = true) {
+      const oldRoom = rtcState.roomId;
+      rtcState.active = false;
+      if (rtcState.unsubRoom) { rtcState.unsubRoom(); rtcState.unsubRoom = null; }
+      if (rtcState.unsubSig) { rtcState.unsubSig(); rtcState.unsubSig = null; }
+      Object.values(rtcState.pcs).forEach(pc => { try { pc.close(); } catch {} });
+      rtcState.pcs = {};
+      rtcState.peersMeta = {};
+      if (rtcState.stream) {
+        rtcState.stream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+        rtcState.stream = null;
+      }
+      const bin = $('rtc-audio-bin');
+      if (bin) bin.innerHTML = '';
+      if (oldRoom && currentUser?.uid) {
+        try {
+          await db.collection('chessGames').doc('call_' + oldRoom).update({
+            [`peers.${currentUser.uid}`]: firebase.firestore.FieldValue.delete()
+          });
+        } catch {}
+      }
+      rtcState.roomId = '';
+      if (hideModal) $('call-modal')?.classList.add('hidden');
+    }
+
+    $('btn-rtc-mute')?.addEventListener('click', async () => {
+      if (!rtcState.stream) return;
+      rtcState.muted = !rtcState.muted;
+      rtcState.stream.getAudioTracks().forEach(t => { t.enabled = !rtcState.muted; });
+      $('rtc-mute-label').textContent = rtcState.muted ? 'تشغيل المايك' : 'كتم المايك';
+      if (rtcState.peersMeta[currentUser?.uid]) rtcState.peersMeta[currentUser.uid].muted = rtcState.muted;
+      renderRtcPeers();
+      if (rtcState.roomId && currentUser?.uid) {
+        try {
+          await db.collection('chessGames').doc('call_' + rtcState.roomId).update({
+            [`peers.${currentUser.uid}.muted`]: rtcState.muted
+          });
+        } catch {}
+      }
     });
+
+    $('btn-close-call').addEventListener('click', () => stopNativeVoiceCall(true));
+    window.addEventListener('beforeunload', () => { if (rtcState.active) stopNativeVoiceCall(false); });
 
     // ==================== USERS & DM REQUESTS ====================
     function subscribeUsers() {
@@ -2321,13 +2551,7 @@
       // Wire join-call cards
       box.querySelectorAll('[data-join-call]').forEach(btn => btn.addEventListener('click', () => {
         const roomName = btn.dataset.joinCall || JITSI_ROOM_NAME;
-        const displayName = encodeURIComponent(currentUser?.name || 'طالب');
-        const url = `https://meet.jit.si/${roomName}#userInfo.displayName="${displayName}"`;
-        const cont = $('jitsi-container');
-        if (cont) cont.innerHTML = `<iframe id="jitsi-iframe" src="${url}" allow="camera; microphone; fullscreen; display-capture; autoplay" class="w-full h-full border-0"></iframe>`;
-        const ext = $('jitsi-external-link');
-        if (ext) ext.href = `https://meet.jit.si/${roomName}`;
-        $('call-modal').classList.remove('hidden');
+        startNativeVoiceCall(roomName, 'مكالمة صوتية مباشرة');
       }));
 
       // Wire in-site preview & direct download buttons
@@ -3293,13 +3517,7 @@
         saveAppNotifs();
         $('notifs-modal').classList.add('hidden');
         if (n.callRoom) {
-          const displayName = encodeURIComponent(currentUser?.name || 'طالب');
-          const url = `https://meet.jit.si/${n.callRoom}#userInfo.displayName="${displayName}"`;
-          const cont = $('jitsi-container');
-          if (cont) cont.innerHTML = `<iframe id="jitsi-iframe" src="${url}" allow="camera; microphone; fullscreen; display-capture; autoplay" class="w-full h-full border-0"></iframe>`;
-          const ext = $('jitsi-external-link');
-          if (ext) ext.href = `https://meet.jit.si/${n.callRoom}`;
-          $('call-modal').classList.remove('hidden');
+          startNativeVoiceCall(n.callRoom, 'مكالمة صوتية مباشرة');
           return;
         }
         const tabBtn = document.querySelector(`[data-tab="${n.tab || 'chat'}"]`);
@@ -3704,8 +3922,8 @@
       const micBtn = $('btn-mafia-mic');
       if (micBtn) {
         if (mafiaState.mode === 'online' && mafiaState.roomCode) {
-          micBtn.href = `https://meet.jit.si/Saffana-Mafia-${encodeURIComponent(mafiaState.roomCode)}`;
           micBtn.classList.remove('hidden');
+          micBtn.onclick = () => startNativeVoiceCall('Mafia_' + mafiaState.roomCode, `مايك غرفة المافيا (${mafiaState.roomCode})`);
         } else {
           micBtn.classList.add('hidden');
         }
