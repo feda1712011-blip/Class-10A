@@ -244,6 +244,11 @@
             <span>مساعد العربي AI</span>
           </button>
 
+          <button type="button" data-tab="games" class="side-link app-tab">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+            <span>ألعاب وتحديات</span>
+          </button>
+
           <button type="button" class="btn-open-notifs side-link">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span class="flex-1">الإشعارات</span>
@@ -503,6 +508,190 @@
           </form>
         </div>
       </section>
+
+      <!-- ==================== TAB 5: GAMES, TIMERS & FOOTBALL AUCTION ==================== -->
+      <section id="tab-games" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">ألعاب وتحديات صفّنا</h2>
+            <p class="text-xs text-purple-200/60 mt-0.5">استراحة ممتعة وأدوات دراسة سريعة داخل الموقع</p>
+          </div>
+          <button type="button" id="btn-games-back" class="hidden px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-white cursor-pointer">العودة لقائمة الألعاب</button>
+        </div>
+
+        <!-- Games Hub Grid -->
+        <div id="games-hub" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button type="button" data-open-game="chess" class="text-right p-5 rounded-3xl bg-white/[0.04] hover:bg-violet-600/18 border border-white/10 hover:border-violet-400/40 transition cursor-pointer space-y-2">
+            <div class="text-3xl">♟️</div>
+            <h3 class="text-base font-extrabold text-white">شطرنج</h3>
+            <p class="text-xs text-purple-200/65">العب ضد AI الذكي أو مع زميلك على نفس الجهاز بحركات قانونية كاملة وكش ملك.</p>
+          </button>
+
+          <button type="button" data-open-game="auction" class="text-right p-5 rounded-3xl bg-white/[0.04] hover:bg-emerald-600/18 border border-white/10 hover:border-emerald-400/40 transition cursor-pointer space-y-2">
+            <div class="text-3xl">⚽</div>
+            <h3 class="text-base font-extrabold text-white">تحدّي مزاد الكرة</h3>
+            <p class="text-xs text-purple-200/65">مزاد لاعبين لتشكيلة خماسية (5v5) أو كاملة (11v11) والحكم الذكي يعلن الفائز والنتيجة!</p>
+          </button>
+
+          <button type="button" data-open-game="snakes" class="text-right p-5 rounded-3xl bg-white/[0.04] hover:bg-amber-600/18 border border-white/10 hover:border-amber-400/40 transition cursor-pointer space-y-2">
+            <div class="text-3xl">🐍</div>
+            <h3 class="text-base font-extrabold text-white">السلم والحية</h3>
+            <p class="text-xs text-purple-200/65">رقعة 100 مربع كاملة من 2 إلى 4 لاعبين مع نرد وسلالم وحيات.</p>
+          </button>
+
+          <button type="button" data-open-game="xo" class="text-right p-5 rounded-3xl bg-white/[0.04] hover:bg-sky-600/18 border border-white/10 hover:border-sky-400/40 transition cursor-pointer space-y-2">
+            <div class="text-3xl">❌</div>
+            <h3 class="text-base font-extrabold text-white">إكس أو (XO)</h3>
+            <p class="text-xs text-purple-200/65">تحدَّ الـ AI (سهل أو مستحيل) أو العب مع صديقك بسرعة.</p>
+          </button>
+
+          <button type="button" data-open-game="timer" class="text-right p-5 rounded-3xl bg-white/[0.04] hover:bg-fuchsia-600/18 border border-white/10 hover:border-fuchsia-400/40 transition cursor-pointer space-y-2">
+            <div class="text-3xl">⏱️</div>
+            <h3 class="text-base font-extrabold text-white">مؤقت دراسة وساعة إيقاف</h3>
+            <p class="text-xs text-purple-200/65">مؤقت بومودورو (25/5/15 دقيقة) + ساعة إيقاف مع تسجيل الجولات (Laps).</p>
+          </button>
+
+          <div class="p-5 rounded-3xl bg-white/[0.02] border border-dashed border-white/12 space-y-2 opacity-75">
+            <div class="text-3xl">🎲</div>
+            <h3 class="text-base font-extrabold text-purple-100">قريباً: لودو &amp; مونوبولي</h3>
+            <p class="text-xs text-purple-200/55">الدفعة الثانية: لودو (2–4 لاعبين) ومونوبولي صفّنا (2–5 لاعبين).</p>
+          </div>
+        </div>
+
+        <!-- 1) CHESS ARENA -->
+        <div id="game-chess" class="hidden max-w-2xl mx-auto space-y-3">
+          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <select id="chess-mode" class="dark-input rounded-xl px-3 py-1.5 text-xs">
+                <option value="ai">ضد AI (أسود)</option>
+                <option value="2p">لاعبين (نفس الجهاز)</option>
+              </select>
+              <button type="button" id="btn-chess-reset" class="px-3 py-1.5 rounded-xl bg-violet-600/40 hover:bg-violet-600/60 text-xs font-bold text-white cursor-pointer">لعبة جديدة</button>
+            </div>
+            <span id="chess-status" class="text-xs font-extrabold text-violet-200">دور الأبيض ♔</span>
+          </div>
+          <div id="chess-board" class="grid grid-cols-8 aspect-square w-full max-w-[460px] mx-auto rounded-2xl overflow-hidden border-2 border-violet-400/35 shadow-2xl select-none" dir="ltr"></div>
+        </div>
+
+        <!-- 2) FOOTBALL AUCTION DRAFT (5v5 or 11v11) -->
+        <div id="game-auction" class="hidden max-w-4xl mx-auto space-y-4">
+          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="auc-size" class="dark-input rounded-xl px-3 py-1.5 text-xs">
+                <option value="5">خماسية (5 ضد 5) — ميزانية 120M</option>
+                <option value="11">كاملة (11 ضد 11) — ميزانية 280M</option>
+              </select>
+              <button type="button" id="btn-auc-start" class="px-3.5 py-1.5 rounded-xl bg-emerald-600/40 hover:bg-emerald-600/60 border border-emerald-400/35 text-xs font-bold text-white cursor-pointer">بدء مزاد جديد</button>
+            </div>
+            <span id="auc-status" class="text-xs font-extrabold text-emerald-200">جاهز للانطلاق</span>
+          </div>
+
+          <div id="auc-current-card" class="hidden p-5 rounded-3xl bg-gradient-to-br from-emerald-950/50 to-violet-950/50 border border-emerald-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="space-y-1 text-center sm:text-right">
+              <span id="auc-player-pos" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-200 border border-amber-400/35">FW</span>
+              <h3 id="auc-player-name" class="text-xl font-extrabold text-white">—</h3>
+              <p class="text-xs text-purple-200/75">التقييم: <span id="auc-player-ovr" class="font-extrabold text-emerald-300">90</span> · السعر الابتدائي: <span id="auc-player-base" class="font-extrabold text-amber-300">$15M</span></p>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <p class="text-xs text-purple-200/80">أعلى مزايدة: <span id="auc-high-bid" class="font-extrabold text-white">$0M</span> <span id="auc-high-owner" class="text-violet-200"></span></p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button type="button" data-auc-bid="1" class="px-3 py-1.5 rounded-xl bg-violet-600/45 hover:bg-violet-600/65 text-xs font-bold text-white cursor-pointer">فريق 1 +5M</button>
+                <button type="button" data-auc-bid="2" class="px-3 py-1.5 rounded-xl bg-sky-600/45 hover:bg-sky-600/65 text-xs font-bold text-white cursor-pointer">فريق 2 +5M</button>
+                <button type="button" id="btn-auc-sell" class="px-3.5 py-1.5 rounded-xl bg-emerald-600/50 hover:bg-emerald-600/70 text-xs font-extrabold text-white cursor-pointer">بيع اللاعب ✓</button>
+                <button type="button" id="btn-auc-skip" class="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-xs text-purple-100 cursor-pointer">تخطّي</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-violet-500/10 border border-violet-400/25 space-y-2">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="text-violet-200">فريق 1</span>
+                <span id="auc-t1-meta" class="text-purple-100">$120M · 0/5</span>
+              </div>
+              <div id="auc-t1-list" class="space-y-1 text-xs text-white/90 min-h-[60px]"></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/25 space-y-2">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="text-sky-200">فريق 2</span>
+                <span id="auc-t2-meta" class="text-purple-100">$120M · 0/5</span>
+              </div>
+              <div id="auc-t2-list" class="space-y-1 text-xs text-white/90 min-h-[60px]"></div>
+            </div>
+          </div>
+
+          <div class="flex justify-center">
+            <button type="button" id="btn-auc-judge" class="hidden px-6 py-2.5 rounded-2xl bg-amber-500/30 hover:bg-amber-500/45 border border-amber-400/45 text-sm font-extrabold text-amber-100 cursor-pointer">حكم النتيجة وإعلان الفائز (AI) 🏆</button>
+          </div>
+          <div id="auc-result-box" class="hidden p-5 rounded-3xl bg-white/[0.05] border border-amber-400/35 text-center space-y-2"></div>
+        </div>
+
+        <!-- 3) SNAKES & LADDERS -->
+        <div id="game-snakes" class="hidden max-w-2xl mx-auto space-y-3">
+          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <select id="snakes-players" class="dark-input rounded-xl px-3 py-1.5 text-xs">
+                <option value="2">لاعبين (2)</option>
+                <option value="3">3 لاعبين</option>
+                <option value="4">4 لاعبين</option>
+              </select>
+              <button type="button" id="btn-snakes-roll" class="px-4 py-1.5 rounded-xl bg-amber-500/35 hover:bg-amber-500/55 border border-amber-400/40 text-xs font-extrabold text-white cursor-pointer">ارمِ النرد 🎲</button>
+              <button type="button" id="btn-snakes-reset" class="px-3 py-1.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] text-xs font-bold text-purple-100 cursor-pointer">إعادة</button>
+            </div>
+            <span id="snakes-status" class="text-xs font-extrabold text-amber-200">دور اللاعب 1</span>
+          </div>
+          <div id="snakes-board" class="grid grid-cols-10 gap-0.5 w-full max-w-[480px] mx-auto p-1.5 rounded-2xl bg-black/40 border border-white/10 select-none" dir="ltr"></div>
+          <p class="text-[11px] text-center text-purple-200/60">🪜 سلم يصعدك للأعلى · 🐍 حية تنزلك للأسفل · أول من يصل 100 يفوز!</p>
+        </div>
+
+        <!-- 4) XO (TIC-TAC-TOE) -->
+        <div id="game-xo" class="hidden max-w-sm mx-auto space-y-3 text-center">
+          <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <select id="xo-mode" class="dark-input rounded-xl px-3 py-1.5 text-xs">
+              <option value="hard">ضد AI (صعب)</option>
+              <option value="easy">ضد AI (سهل)</option>
+              <option value="2p">لاعبين</option>
+            </select>
+            <button type="button" id="btn-xo-reset" class="px-3 py-1.5 rounded-xl bg-violet-600/40 hover:bg-violet-600/60 text-xs font-bold text-white cursor-pointer">إعادة</button>
+          </div>
+          <p id="xo-status" class="text-sm font-extrabold text-sky-200">دور X</p>
+          <div id="xo-board" class="grid grid-cols-3 gap-2.5 max-w-[300px] mx-auto" dir="ltr"></div>
+          <div class="text-xs text-purple-200/70 flex justify-center gap-5 pt-1">
+            <span>فوز X: <strong id="xo-score-x" class="text-white">0</strong></span>
+            <span>تعادل: <strong id="xo-score-d" class="text-white">0</strong></span>
+            <span>فوز O: <strong id="xo-score-o" class="text-white">0</strong></span>
+          </div>
+        </div>
+
+        <!-- 5) STUDY TIMER (POMODORO) & STOPWATCH -->
+        <div id="game-timer" class="hidden max-w-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-5 rounded-3xl bg-white/[0.04] border border-white/10 space-y-4 text-center">
+            <h3 class="text-sm font-extrabold text-violet-200">مؤقت دراسة (Pomodoro)</h3>
+            <div id="pomo-display" class="text-4xl font-extrabold font-mono text-white tracking-wider">25:00</div>
+            <div class="flex justify-center gap-1.5 text-xs">
+              <button type="button" data-pomo-min="25" class="px-2.5 py-1 rounded-lg bg-violet-600/35 text-white font-bold cursor-pointer">25 د</button>
+              <button type="button" data-pomo-min="45" class="px-2.5 py-1 rounded-lg bg-white/[0.07] text-purple-100 font-bold cursor-pointer">45 د</button>
+              <button type="button" data-pomo-min="5" class="px-2.5 py-1 rounded-lg bg-white/[0.07] text-purple-100 font-bold cursor-pointer">استراحة 5 د</button>
+            </div>
+            <div class="flex justify-center gap-2">
+              <button type="button" id="btn-pomo-toggle" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-extrabold text-white cursor-pointer">بدء</button>
+              <button type="button" id="btn-pomo-reset" class="px-4 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] text-xs font-bold text-purple-100 cursor-pointer">إعادة</button>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-3xl bg-white/[0.04] border border-white/10 space-y-4 text-center">
+            <h3 class="text-sm font-extrabold text-emerald-200">ساعة إيقاف (Stopwatch)</h3>
+            <div id="sw-display" class="text-4xl font-extrabold font-mono text-white tracking-wider">00:00.0</div>
+            <div class="flex justify-center gap-2">
+              <button type="button" id="btn-sw-toggle" class="px-4 py-2 rounded-xl bg-emerald-600/70 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer">بدء</button>
+              <button type="button" id="btn-sw-lap" class="px-3 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] text-xs font-bold text-purple-100 cursor-pointer">جولة</button>
+              <button type="button" id="btn-sw-reset" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-xs font-bold text-rose-200 cursor-pointer">تصفير</button>
+            </div>
+            <div id="sw-laps" class="max-h-28 overflow-y-auto space-y-1 text-[11px] font-mono text-purple-200/80"></div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -1314,7 +1503,7 @@
       btn.addEventListener('click', () => {
         const target = btn.dataset.tab;
         document.querySelectorAll('.app-tab').forEach(b => b.classList.toggle('active', b === btn));
-        ['chat', 'library', 'vault', 'ai'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== target));
+        ['chat', 'library', 'vault', 'ai', 'games'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== target));
         closeMobileSidebar();
       });
     });
@@ -2961,6 +3150,516 @@
       } finally {
         btn.disabled = false; btn.textContent = 'إرسال';
       }
+    });
+
+
+
+    // ==================== GAMES HUB: CHESS, AUCTION, SNAKES, XO, TIMERS ====================
+    const GAME_IDS = ['chess', 'auction', 'snakes', 'xo', 'timer'];
+    function showGamePanel(id) {
+      $('games-hub').classList.toggle('hidden', Boolean(id));
+      $('btn-games-back').classList.toggle('hidden', !id);
+      GAME_IDS.forEach(g => $('game-' + g)?.classList.toggle('hidden', g !== id));
+      if (id === 'chess' && !chessState.board.length) initChess();
+      if (id === 'snakes' && !snakesState.built) initSnakes();
+      if (id === 'xo' && !xoState.built) initXO();
+      if (id === 'auction' && !aucState.started) renderAuctionTeams();
+    }
+    document.querySelectorAll('[data-open-game]').forEach(btn => btn.addEventListener('click', () => showGamePanel(btn.dataset.openGame)));
+    $('btn-games-back')?.addEventListener('click', () => showGamePanel(''));
+
+    // --- A) POMODORO TIMER & STOPWATCH ---
+    let pomoSec = 25 * 60, pomoBaseSec = 25 * 60, pomoInt = null;
+    function renderPomo() {
+      const m = String(Math.floor(pomoSec / 60)).padStart(2, '0');
+      const s = String(pomoSec % 60).padStart(2, '0');
+      $('pomo-display').textContent = `${m}:${s}`;
+    }
+    document.querySelectorAll('[data-pomo-min]').forEach(btn => btn.addEventListener('click', () => {
+      clearInterval(pomoInt); pomoInt = null;
+      pomoBaseSec = Number(btn.dataset.pomoMin) * 60;
+      pomoSec = pomoBaseSec;
+      $('btn-pomo-toggle').textContent = 'بدء';
+      renderPomo();
+    }));
+    $('btn-pomo-toggle')?.addEventListener('click', () => {
+      if (pomoInt) {
+        clearInterval(pomoInt); pomoInt = null;
+        $('btn-pomo-toggle').textContent = 'متابعة';
+      } else {
+        $('btn-pomo-toggle').textContent = 'إيقاف مؤقت';
+        pomoInt = setInterval(() => {
+          if (pomoSec <= 0) {
+            clearInterval(pomoInt); pomoInt = null;
+            $('btn-pomo-toggle').textContent = 'بدء';
+            playNotifChime(true);
+            showToast('انتهى المؤقت! أحسنت 👏', 'success');
+            return;
+          }
+          pomoSec--;
+          renderPomo();
+        }, 1000);
+      }
+    });
+    $('btn-pomo-reset')?.addEventListener('click', () => {
+      clearInterval(pomoInt); pomoInt = null;
+      pomoSec = pomoBaseSec;
+      $('btn-pomo-toggle').textContent = 'بدء';
+      renderPomo();
+    });
+
+    let swMs = 0, swStart = 0, swInt = null, swLapCount = 0;
+    function renderSw() {
+      const tot = swMs + (swInt ? Date.now() - swStart : 0);
+      const mins = String(Math.floor(tot / 60000)).padStart(2, '0');
+      const secs = String(Math.floor((tot % 60000) / 1000)).padStart(2, '0');
+      const d = Math.floor((tot % 1000) / 100);
+      $('sw-display').textContent = `${mins}:${secs}.${d}`;
+    }
+    $('btn-sw-toggle')?.addEventListener('click', () => {
+      if (swInt) {
+        swMs += Date.now() - swStart;
+        clearInterval(swInt); swInt = null;
+        $('btn-sw-toggle').textContent = 'متابعة';
+      } else {
+        swStart = Date.now();
+        swInt = setInterval(renderSw, 100);
+        $('btn-sw-toggle').textContent = 'إيقاف';
+      }
+    });
+    $('btn-sw-lap')?.addEventListener('click', () => {
+      if (!swMs && !swInt) return;
+      swLapCount++;
+      const div = document.createElement('div');
+      div.className = 'flex justify-between px-3 py-1 rounded-lg bg-white/[0.04]';
+      div.innerHTML = `<span>جولة ${swLapCount}</span><span>${$('sw-display').textContent}</span>`;
+      $('sw-laps').prepend(div);
+    });
+    $('btn-sw-reset')?.addEventListener('click', () => {
+      clearInterval(swInt); swInt = null; swMs = 0; swLapCount = 0;
+      $('btn-sw-toggle').textContent = 'بدء';
+      $('sw-laps').innerHTML = '';
+      renderSw();
+    });
+
+    // --- B) XO (TIC-TAC-TOE WITH MINIMAX AI) ---
+    const xoState = { built: false, board: Array(9).fill(''), turn: 'X', over: false, score: { X: 0, D: 0, O: 0 } };
+    const XO_WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function xoWinner(b) {
+      for (const [a,c,d] of XO_WINS) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+      return b.includes('') ? '' : 'D';
+    }
+    function xoMinimax(b, isMax) {
+      const w = xoWinner(b);
+      if (w === 'O') return 10;
+      if (w === 'X') return -10;
+      if (w === 'D') return 0;
+      let best = isMax ? -Infinity : Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (!b[i]) {
+          b[i] = isMax ? 'O' : 'X';
+          const score = xoMinimax(b, !isMax);
+          b[i] = '';
+          best = isMax ? Math.max(best, score) : Math.min(best, score);
+        }
+      }
+      return best;
+    }
+    function xoAiMove() {
+      if (xoState.over) return;
+      const mode = $('xo-mode').value;
+      const empty = xoState.board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+      if (!empty.length) return;
+      let pick = empty[Math.floor(Math.random() * empty.length)];
+      if (mode === 'hard') {
+        let best = -Infinity;
+        for (const i of empty) {
+          xoState.board[i] = 'O';
+          const sc = xoMinimax(xoState.board, false);
+          xoState.board[i] = '';
+          if (sc > best) { best = sc; pick = i; }
+        }
+      }
+      xoPlayCell(pick);
+    }
+    function xoPlayCell(i) {
+      if (xoState.over || xoState.board[i]) return;
+      xoState.board[i] = xoState.turn;
+      const w = xoWinner(xoState.board);
+      if (w) {
+        xoState.over = true;
+        xoState.score[w]++;
+        $('xo-score-x').textContent = xoState.score.X;
+        $('xo-score-d').textContent = xoState.score.D;
+        $('xo-score-o').textContent = xoState.score.O;
+        $('xo-status').textContent = w === 'D' ? 'تعادل!' : `الفائز: ${w} 🎉`;
+      } else {
+        xoState.turn = xoState.turn === 'X' ? 'O' : 'X';
+        $('xo-status').textContent = `دور ${xoState.turn}`;
+      }
+      renderXO();
+      if (!xoState.over && xoState.turn === 'O' && $('xo-mode').value !== '2p') setTimeout(xoAiMove, 260);
+    }
+    function renderXO() {
+      const box = $('xo-board');
+      box.innerHTML = xoState.board.map((v, i) => `<button type="button" data-xo="${i}" class="h-24 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-4xl font-extrabold cursor-pointer ${v === 'X' ? 'text-violet-300' : 'text-emerald-300'}">${v}</button>`).join('');
+      box.querySelectorAll('[data-xo]').forEach(btn => btn.addEventListener('click', () => {
+        if (xoState.turn === 'O' && $('xo-mode').value !== '2p') return;
+        xoPlayCell(Number(btn.dataset.xo));
+      }));
+    }
+    function initXO() {
+      xoState.built = true; xoState.board = Array(9).fill(''); xoState.turn = 'X'; xoState.over = false;
+      $('xo-status').textContent = 'دور X';
+      renderXO();
+    }
+    $('btn-xo-reset')?.addEventListener('click', initXO);
+    $('xo-mode')?.addEventListener('change', initXO);
+
+    // --- C) SNAKES & LADDERS ---
+    const SNAKES_MAP = { 98: 78, 95: 75, 93: 73, 87: 24, 64: 60, 62: 19, 54: 34, 47: 26, 16: 6 };
+    const LADDERS_MAP = { 2: 38, 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 99 };
+    const SNAKES_COLORS = ['bg-violet-400', 'bg-emerald-400', 'bg-amber-400', 'bg-rose-400'];
+    const snakesState = { built: false, pos: [1, 1, 1, 1], count: 2, turn: 0, over: false };
+    function initSnakes() {
+      snakesState.built = true;
+      snakesState.count = Number($('snakes-players').value || 2);
+      snakesState.pos = [1, 1, 1, 1];
+      snakesState.turn = 0;
+      snakesState.over = false;
+      $('snakes-status').textContent = 'دور اللاعب 1';
+      renderSnakes();
+    }
+    function renderSnakes() {
+      const box = $('snakes-board');
+      const cells = [];
+      for (let r = 9; r >= 0; r--) {
+        const nums = Array.from({ length: 10 }, (_, c) => r * 10 + c + 1);
+        if (r % 2 === 1) nums.reverse();
+        cells.push(...nums);
+      }
+      box.innerHTML = cells.map(n => {
+        const tokens = [];
+        for (let p = 0; p < snakesState.count; p++) if (snakesState.pos[p] === n) tokens.push(`<span class="w-3 h-3 rounded-full ${SNAKES_COLORS[p]} border border-black inline-block"></span>`);
+        const isSnake = SNAKES_MAP[n];
+        const isLadder = LADDERS_MAP[n];
+        const bg = isLadder ? 'bg-emerald-500/20 border-emerald-400/30' : (isSnake ? 'bg-rose-500/20 border-rose-400/30' : 'bg-white/[0.04] border-white/[0.06]');
+        return `<div class="aspect-square rounded border ${bg} flex flex-col items-center justify-between p-0.5 text-[9px] font-bold text-purple-100/80">
+          <span>${n}${isLadder ? '🪜' : (isSnake ? '🐍' : '')}</span>
+          <div class="flex gap-0.5 flex-wrap justify-center">${tokens.join('')}</div>
+        </div>`;
+      }).join('');
+    }
+    $('btn-snakes-roll')?.addEventListener('click', () => {
+      if (snakesState.over) return initSnakes();
+      const roll = 1 + Math.floor(Math.random() * 6);
+      const p = snakesState.turn;
+      let next = snakesState.pos[p] + roll;
+      let note = `اللاعب ${p + 1} رمى ${roll}`;
+      if (next > 100) {
+        next = snakesState.pos[p];
+        note += ' (تجاوز 100)';
+      } else if (LADDERS_MAP[next]) {
+        note += ` · 🪜 سلم من ${next} ← ${LADDERS_MAP[next]}`;
+        next = LADDERS_MAP[next];
+      } else if (SNAKES_MAP[next]) {
+        note += ` · 🐍 حية من ${next} ← ${SNAKES_MAP[next]}`;
+        next = SNAKES_MAP[next];
+      }
+      snakesState.pos[p] = next;
+      if (next === 100) {
+        snakesState.over = true;
+        $('snakes-status').textContent = `🏆 اللاعب ${p + 1} فاز!`;
+        showToast(`مبروك! اللاعب ${p + 1} فاز بالسلم والحية 🎉`, 'success');
+      } else {
+        snakesState.turn = (p + 1) % snakesState.count;
+        $('snakes-status').textContent = `${note} · دور اللاعب ${snakesState.turn + 1}`;
+      }
+      renderSnakes();
+    });
+    $('btn-snakes-reset')?.addEventListener('click', initSnakes);
+    $('snakes-players')?.addEventListener('change', initSnakes);
+
+    // --- D) CHESS (8x8 FULL LEGAL MOVES + CHECK + AI) ---
+    const CHESS_GLYPHS = { K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙', k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
+    const CHESS_VAL = { p:1, n:3, b:3, r:5, q:9, k:100 };
+    const chessState = { board: [], turn: 'w', selected: null, legal: [], over: false };
+    const isWhiteP = p => p && p === p.toUpperCase();
+    const isColorP = (p, c) => p && (c === 'w' ? isWhiteP(p) : !isWhiteP(p));
+    function cloneB(b) { return b.map(r => r.slice()); }
+    function inB(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+    function pseudoMoves(b, r, c) {
+      const p = b[r][c]; if (!p) return [];
+      const col = isWhiteP(p) ? 'w' : 'b';
+      const opp = col === 'w' ? 'b' : 'w';
+      const t = p.toLowerCase();
+      const out = [];
+      if (t === 'p') {
+        const dir = col === 'w' ? -1 : 1;
+        const startR = col === 'w' ? 6 : 1;
+        if (inB(r + dir, c) && !b[r + dir][c]) {
+          out.push([r + dir, c]);
+          if (r === startR && !b[r + 2 * dir][c]) out.push([r + 2 * dir, c]);
+        }
+        for (const dc of [-1, 1]) {
+          if (inB(r + dir, c + dc) && isColorP(b[r + dir][c + dc], opp)) out.push([r + dir, c + dc]);
+        }
+      } else if (t === 'n') {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+          if (inB(r + dr, c + dc) && !isColorP(b[r + dr][c + dc], col)) out.push([r + dr, c + dc]);
+        }
+      } else if (t === 'k') {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          if ((dr || dc) && inB(r + dr, c + dc) && !isColorP(b[r + dr][c + dc], col)) out.push([r + dr, c + dc]);
+        }
+      } else {
+        const dirs = [];
+        if (t === 'b' || t === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        if (t === 'r' || t === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inB(nr, nc)) {
+            if (!b[nr][nc]) out.push([nr, nc]);
+            else { if (isColorP(b[nr][nc], opp)) out.push([nr, nc]); break; }
+            nr += dr; nc += dc;
+          }
+        }
+      }
+      return out;
+    }
+    function isInCheck(b, col) {
+      let kr = -1, kc = -1;
+      const king = col === 'w' ? 'K' : 'k';
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] === king) { kr = r; kc = c; }
+      if (kr === -1) return true;
+      const opp = col === 'w' ? 'b' : 'w';
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        if (isColorP(b[r][c], opp) && pseudoMoves(b, r, c).some(([mr, mc]) => mr === kr && mc === kc)) return true;
+      }
+      return false;
+    }
+    function applyMove(b, r1, c1, r2, c2) {
+      const nb = cloneB(b);
+      let p = nb[r1][c1];
+      if (p === 'P' && r2 === 0) p = 'Q';
+      if (p === 'p' && r2 === 7) p = 'q';
+      nb[r2][c2] = p;
+      nb[r1][c1] = '';
+      return nb;
+    }
+    function legalMovesFor(b, r, c) {
+      const p = b[r][c]; if (!p) return [];
+      const col = isWhiteP(p) ? 'w' : 'b';
+      return pseudoMoves(b, r, c).filter(([r2, c2]) => !isInCheck(applyMove(b, r, c, r2, c2), col));
+    }
+    function allLegalMoves(b, col) {
+      const res = [];
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        if (isColorP(b[r][c], col)) legalMovesFor(b, r, c).forEach(([r2, c2]) => res.push([r, c, r2, c2]));
+      }
+      return res;
+    }
+    function evalChessBoard(b) {
+      let sc = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = b[r][c]; if (!p) continue;
+        const v = CHESS_VAL[p.toLowerCase()] || 0;
+        const centerBonus = (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 0.15 : 0;
+        sc += isWhiteP(p) ? -(v + centerBonus) : (v + centerBonus);
+      }
+      return sc;
+    }
+    function chessAiMove() {
+      if (chessState.over || chessState.turn !== 'b') return;
+      const moves = allLegalMoves(chessState.board, 'b');
+      if (!moves.length) return checkChessEnd();
+      let bestScore = -Infinity, bestMoves = [];
+      for (const mv of moves) {
+        const nb = applyMove(chessState.board, ...mv);
+        let sc = evalChessBoard(nb) + Math.random() * 0.08;
+        if (isInCheck(nb, 'w')) sc += 0.4;
+        if (sc > bestScore) { bestScore = sc; bestMoves = [mv]; }
+        else if (Math.abs(sc - bestScore) < 0.02) bestMoves.push(mv);
+      }
+      const chosen = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+      chessState.board = applyMove(chessState.board, ...chosen);
+      chessState.turn = 'w';
+      chessState.selected = null; chessState.legal = [];
+      renderChess();
+      checkChessEnd();
+    }
+    function checkChessEnd() {
+      const moves = allLegalMoves(chessState.board, chessState.turn);
+      const chk = isInCheck(chessState.board, chessState.turn);
+      if (!moves.length) {
+        chessState.over = true;
+        $('chess-status').textContent = chk
+          ? `كش ملك! فاز ${chessState.turn === 'w' ? 'الأسود ♚' : 'الأبيض ♔'} 🏆`
+          : 'تعادل (Stalemate)!';
+        return true;
+      }
+      $('chess-status').textContent = `دور ${chessState.turn === 'w' ? 'الأبيض ♔' : 'الأسود ♚'}${chk ? ' — كش!' : ''}`;
+      return false;
+    }
+    function renderChess() {
+      const box = $('chess-board');
+      const cells = [];
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const light = (r + c) % 2 === 0;
+        const p = chessState.board[r][c];
+        const isSel = chessState.selected && chessState.selected[0] === r && chessState.selected[1] === c;
+        const isLeg = chessState.legal.some(([lr, lc]) => lr === r && lc === c);
+        const bg = isSel ? 'bg-amber-400/50' : (light ? 'bg-[#cfc4f7]' : 'bg-[#4c3480]');
+        const txtCol = isWhiteP(p) ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]' : 'text-[#12091f]';
+        cells.push(`<button type="button" data-cr="${r}" data-cc="${c}" class="relative aspect-square flex items-center justify-center text-2xl sm:text-4xl ${bg} ${txtCol} cursor-pointer">
+          ${p ? CHESS_GLYPHS[p] : ''}
+          ${isLeg ? `<span class="absolute w-3 h-3 sm:w-4 sm:h-4 rounded-full ${p ? 'border-2 border-emerald-300 bg-transparent' : 'bg-emerald-300/75'}"></span>` : ''}
+        </button>`);
+      }
+      box.innerHTML = cells.join('');
+      box.querySelectorAll('[data-cr]').forEach(btn => btn.addEventListener('click', () => {
+        if (chessState.over) return;
+        if ($('chess-mode').value === 'ai' && chessState.turn === 'b') return;
+        const r = Number(btn.dataset.cr), c = Number(btn.dataset.cc);
+        if (chessState.selected && chessState.legal.some(([lr, lc]) => lr === r && lc === c)) {
+          chessState.board = applyMove(chessState.board, chessState.selected[0], chessState.selected[1], r, c);
+          chessState.turn = chessState.turn === 'w' ? 'b' : 'w';
+          chessState.selected = null; chessState.legal = [];
+          renderChess();
+          if (!checkChessEnd() && $('chess-mode').value === 'ai' && chessState.turn === 'b') {
+            setTimeout(chessAiMove, 320);
+          }
+          return;
+        }
+        if (isColorP(chessState.board[r][c], chessState.turn)) {
+          chessState.selected = [r, c];
+          chessState.legal = legalMovesFor(chessState.board, r, c);
+          renderChess();
+        } else {
+          chessState.selected = null; chessState.legal = []; renderChess();
+        }
+      }));
+    }
+    function initChess() {
+      chessState.board = [
+        ['r','n','b','q','k','b','n','r'],
+        ['p','p','p','p','p','p','p','p'],
+        ['','','','','','','',''],
+        ['','','','','','','',''],
+        ['','','','','','','',''],
+        ['','','','','','','',''],
+        ['P','P','P','P','P','P','P','P'],
+        ['R','N','B','Q','K','B','N','R']
+      ];
+      chessState.turn = 'w'; chessState.selected = null; chessState.legal = []; chessState.over = false;
+      $('chess-status').textContent = 'دور الأبيض ♔';
+      renderChess();
+    }
+    $('btn-chess-reset')?.addEventListener('click', initChess);
+
+    // --- E) FOOTBALL AUCTION DRAFT (5v5 OR 11v11 + AI WINNER JUDGE) ---
+    const FOOTBALL_POOL = [
+      { name:'ليونيل ميسي', pos:'هجوم', ovr:95, base:25 }, { name:'كريستيانو رونالدو', pos:'هجوم', ovr:94, base:24 },
+      { name:'كيليان مبابي', pos:'هجوم', ovr:93, base:22 }, { name:'إيرلينغ هالاند', pos:'هجوم', ovr:92, base:20 },
+      { name:'فينيسيوس جونيور', pos:'هجوم', ovr:91, base:18 }, { name:'محمد صلاح', pos:'هجوم', ovr:90, base:18 },
+      { name:'لامين يامال', pos:'هجوم', ovr:88, base:15 }, { name:'كريم بنزيما', pos:'هجوم', ovr:90, base:16 },
+      { name:'هاري كين', pos:'هجوم', ovr:90, base:16 }, { name:'تييري هنري', pos:'هجوم', ovr:92, base:20 },
+      { name:'زين الدين زيدان', pos:'وسط', ovr:95, base:24 }, { name:'كيفين دي بروين', pos:'وسط', ovr:92, base:20 },
+      { name:'لوكا مودريتش', pos:'وسط', ovr:91, base:18 }, { name:'جود بيلينغهام', pos:'وسط', ovr:90, base:17 },
+      { name:'توني كروس', pos:'وسط', ovr:90, base:16 }, { name:'رودري', pos:'وسط', ovr:91, base:18 },
+      { name:'بيدري', pos:'وسط', ovr:88, base:14 }, { name:'نغولو كانتي', pos:'وسط', ovr:89, base:15 },
+      { name:'رونالدينيو', pos:'وسط', ovr:93, base:22 }, { name:'أندريا بيرلو', pos:'وسط', ovr:90, base:16 },
+      { name:'باولو مالديني', pos:'دفاع', ovr:94, base:20 }, { name:'سيرخيو راموس', pos:'دفاع', ovr:92, base:18 },
+      { name:'فيرجيل فان دايك', pos:'دفاع', ovr:91, base:17 }, { name:'أشرف حكيمي', pos:'دفاع', ovr:88, base:14 },
+      { name:'روبرتو كارلوس', pos:'دفاع', ovr:91, base:17 }, { name:'مارسيلو', pos:'دفاع', ovr:89, base:14 },
+      { name:'تيبو كورتوا', pos:'حارس', ovr:91, base:15 }, { name:'جانلويجي بوفون', pos:'حارس', ovr:93, base:18 },
+      { name:'مانويل نوير', pos:'حارس', ovr:92, base:16 }, { name:'إيكر كاسياس', pos:'حارس', ovr:91, base:15 }
+    ];
+    const aucState = { started: false, size: 5, budget: [120, 120], teams: [[], []], deck: [], cur: null, bid: 0, owner: 0 };
+    function renderAuctionTeams() {
+      $('auc-t1-meta').textContent = `$${aucState.budget[0]}M · ${aucState.teams[0].length}/${aucState.size}`;
+      $('auc-t2-meta').textContent = `$${aucState.budget[1]}M · ${aucState.teams[1].length}/${aucState.size}`;
+      $('auc-t1-list').innerHTML = aucState.teams[0].map(p => `<div class="flex justify-between"><span>${p.name} (${p.pos})</span><span class="text-violet-200 font-bold">${p.ovr} · $${p.paid}M</span></div>`).join('') || '<span class="text-purple-200/45">لا يوجد لاعبين بعد</span>';
+      $('auc-t2-list').innerHTML = aucState.teams[1].map(p => `<div class="flex justify-between"><span>${p.name} (${p.pos})</span><span class="text-sky-200 font-bold">${p.ovr} · $${p.paid}M</span></div>`).join('') || '<span class="text-purple-200/45">لا يوجد لاعبين بعد</span>';
+      const readyJudge = aucState.teams[0].length > 0 && aucState.teams[1].length > 0;
+      $('btn-auc-judge').classList.toggle('hidden', !readyJudge);
+    }
+    function nextAuctionPlayer() {
+      if ((aucState.teams[0].length >= aucState.size && aucState.teams[1].length >= aucState.size) || !aucState.deck.length) {
+        aucState.cur = null;
+        $('auc-current-card').classList.add('hidden');
+        $('auc-status').textContent = 'اكتمل المزاد! اضغط "حكم النتيجة" لإعلان الفائز';
+        renderAuctionTeams();
+        return;
+      }
+      aucState.cur = aucState.deck.shift();
+      aucState.bid = aucState.cur.base;
+      aucState.owner = 0;
+      $('auc-player-pos').textContent = aucState.cur.pos;
+      $('auc-player-name').textContent = aucState.cur.name;
+      $('auc-player-ovr').textContent = aucState.cur.ovr;
+      $('auc-player-base').textContent = `$${aucState.cur.base}M`;
+      $('auc-high-bid').textContent = `$${aucState.bid}M`;
+      $('auc-high-owner').textContent = '';
+      $('auc-current-card').classList.remove('hidden');
+      $('auc-status').textContent = `متبقي ${aucState.deck.length} لاعب في المزاد`;
+      renderAuctionTeams();
+    }
+    $('btn-auc-start')?.addEventListener('click', () => {
+      aucState.started = true;
+      aucState.size = Number($('auc-size').value || 5);
+      const startBud = aucState.size === 5 ? 120 : 280;
+      aucState.budget = [startBud, startBud];
+      aucState.teams = [[], []];
+      aucState.deck = [...FOOTBALL_POOL].sort(() => Math.random() - 0.5);
+      $('auc-result-box').classList.add('hidden');
+      nextAuctionPlayer();
+    });
+    document.querySelectorAll('[data-auc-bid]').forEach(btn => btn.addEventListener('click', () => {
+      if (!aucState.cur) return;
+      const t = Number(btn.dataset.aucBid) - 1;
+      if (aucState.teams[t].length >= aucState.size) return showToast(`فريق ${t + 1} أكمل تشكيلته!`, 'error');
+      const nextBid = aucState.owner === 0 ? aucState.cur.base : aucState.bid + 5;
+      if (nextBid > aucState.budget[t]) return showToast(`ميزانية فريق ${t + 1} لا تكفي!`, 'error');
+      aucState.bid = nextBid;
+      aucState.owner = t + 1;
+      $('auc-high-bid').textContent = `$${aucState.bid}M`;
+      $('auc-high-owner').textContent = `(فريق ${aucState.owner})`;
+    }));
+    $('btn-auc-sell')?.addEventListener('click', () => {
+      if (!aucState.cur || !aucState.owner) return showToast('زايد فريق 1 أو فريق 2 أولاً', 'error');
+      const t = aucState.owner - 1;
+      aucState.budget[t] -= aucState.bid;
+      aucState.teams[t].push({ ...aucState.cur, paid: aucState.bid });
+      showToast(`تم بيع ${aucState.cur.name} لفريق ${aucState.owner} بـ $${aucState.bid}M`, 'success');
+      nextAuctionPlayer();
+    });
+    $('btn-auc-skip')?.addEventListener('click', nextAuctionPlayer);
+    $('btn-auc-judge')?.addEventListener('click', () => {
+      const calcPower = team => {
+        if (!team.length) return 0;
+        const avg = team.reduce((s, p) => s + p.ovr, 0) / team.length;
+        const hasGk = team.some(p => p.pos === 'حارس') ? 2.2 : 0;
+        const hasDef = team.some(p => p.pos === 'دفاع') ? 1.5 : 0;
+        const hasMid = team.some(p => p.pos === 'وسط') ? 1.5 : 0;
+        const hasFw = team.some(p => p.pos === 'هجوم') ? 1.5 : 0;
+        return avg + hasGk + hasDef + hasMid + hasFw + (team.length * 1.2) + Math.random() * 2.5;
+      };
+      const p1 = calcPower(aucState.teams[0]);
+      const p2 = calcPower(aucState.teams[1]);
+      let g1 = Math.max(0, Math.round((p1 - 80) / 5) + Math.floor(Math.random() * 2));
+      let g2 = Math.max(0, Math.round((p2 - 80) / 5) + Math.floor(Math.random() * 2));
+      if (p1 > p2 + 1.5 && g1 <= g2) g1 = g2 + 1;
+      if (p2 > p1 + 1.5 && g2 <= g1) g2 = g1 + 1;
+      const winner = g1 > g2 ? '🏆 الفائز: فريق 1' : (g2 > g1 ? '🏆 الفائز: فريق 2' : '🤝 تعادل مثير!');
+      const mvpPool = (g1 >= g2 ? aucState.teams[0] : aucState.teams[1]);
+      const mvp = [...mvpPool].sort((a, b) => b.ovr - a.ovr)[0];
+      const box = $('auc-result-box');
+      box.innerHTML = `<p class="text-xs text-amber-200 font-bold">نتيجة المباراة (تحليل التشكيلة والتناغم)</p>
+        <p class="text-3xl font-extrabold text-white" dir="ltr">${g1} - ${g2}</p>
+        <p class="text-lg font-extrabold text-emerald-300">${winner}</p>
+        ${mvp ? `<p class="text-xs text-purple-100">نجم المباراة (MVP): <strong>${mvp.name}</strong> (${mvp.ovr})</p>` : ''}`;
+      box.classList.remove('hidden');
     });
 
 
