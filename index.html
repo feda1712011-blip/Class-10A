@@ -258,7 +258,7 @@
             </div>
             <div class="min-w-0 hidden sm:block">
               <h2 id="chat-header-title" class="text-sm font-extrabold text-white truncate">محادثة الصف الجماعية (10-A)</h2>
-              <p id="chat-header-sub" class="text-[11px] text-purple-200/55 truncate">اسحب الرسالة لليمين للرد · التعديل والحذف خلال 10 ثوانٍ</p>
+              <p id="chat-header-sub" class="text-[11px] text-purple-200/55 truncate">اسحب الرسالة لليمين للرد · التعديل والحذف خلال 30 ثانية</p>
             </div>
           </div>
 
@@ -418,33 +418,56 @@
       </section>
 
       <!-- ==================== TAB 4: ARABIC STUDY AI (GEMINI) ==================== -->
-      <section id="tab-ai" class="hidden flex-1 flex flex-col h-full min-h-0">
-        <div class="px-5 sm:px-7 py-3.5 border-b border-white/[0.07] bg-[#0b0718]/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div>
-            <h2 class="text-base font-extrabold text-white">مساعد العربي AI (دراسة فقط)</h2>
-            <p class="text-[11px] text-purple-200/60">مخصّص للإجابة عن أسئلة اللغة العربية، القواعد، النصوص، الإعراب، والواجبات فقط.</p>
+      <section id="tab-ai" class="hidden flex-1 flex h-full min-h-0 overflow-hidden">
+        <!-- Recent AI Chats Panel -->
+        <aside id="ai-history-panel" class="hidden lg:flex w-64 shrink-0 border-l border-white/[0.07] bg-[#0b0718]/65 flex-col min-h-0">
+          <div class="p-3 border-b border-white/[0.06] flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-white">المحادثات الأخيرة</span>
+            <button type="button" id="btn-ai-new-chat" class="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold cursor-pointer">+ جديدة</button>
           </div>
-          <button type="button" id="btn-ai-settings" class="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-purple-100 cursor-pointer">إعداد مفتاح Gemini API</button>
-        </div>
-
-        <div id="ai-key-panel" class="hidden px-5 sm:px-7 py-3.5 bg-violet-950/50 border-b border-violet-400/20 shrink-0">
-          <div class="max-w-2xl flex flex-col sm:flex-row gap-2">
-            <input id="ai-api-key-input" type="password" placeholder="الصق مفتاح Gemini API الخاص بك (يُحفظ في متصفحك فقط بأمان)" class="dark-input flex-1 rounded-xl px-3.5 py-2 text-xs" />
-            <button type="button" id="btn-save-ai-key" class="pill-white px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">حفظ المفتاح</button>
+          <div id="ai-sessions-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+            <p class="text-[11px] text-purple-200/45 text-center py-6">لا توجد محادثات سابقة</p>
           </div>
-          <p class="text-[11px] text-purple-200/60 mt-1.5">المفتاح يُحفظ محلياً داخل متصفحك فقط ولا يُنشر في كود الموقع العام.</p>
-        </div>
+        </aside>
 
-        <div id="ai-messages" class="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-3">
-          <div class="max-w-xl p-4 rounded-2xl bg-violet-500/12 border border-violet-400/25 text-sm text-purple-100 leading-relaxed">
-            أهلاً بك! أنا <strong class="text-white">مساعد اللغة العربية</strong>. اسألني أي سؤال في <strong class="text-white">النحو، الإعراب، البلاغة، العروض، فهم المقروء، أو شرح درس</strong>، وبجاوبك فوراً وبأسلوب مبسّط.
+        <!-- Main AI Chat Area -->
+        <div class="flex-1 min-w-0 flex flex-col h-full min-h-0">
+          <div class="px-4 sm:px-6 py-3 border-b border-white/[0.07] bg-[#0b0718]/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button type="button" id="btn-toggle-ai-history" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-purple-100 cursor-pointer shrink-0">المحادثات الأخيرة</button>
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-base font-extrabold text-white truncate">مساعد العربي AI (الفصل الثاني)</h2>
+                <p class="text-[11px] text-purple-200/60 truncate">أسئلة العربي، حل ملفات PDF وصور، وإنشاء ملخصات جاهزة للتحميل كـ PDF.</p>
+              </div>
+            </div>
+            <button type="button" id="btn-ai-settings" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-purple-100 cursor-pointer shrink-0">إعداد مفتاح API</button>
           </div>
-        </div>
 
-        <form id="ai-form" class="px-5 sm:px-7 py-3.5 border-t border-white/[0.07] bg-[#0b0718]/75 shrink-0 flex gap-2">
-          <input id="ai-input" type="text" placeholder="اكتب سؤالك في اللغة العربية (مثال: أعرب جملة 'قرأ الطالبُ الكتابَ')..." class="dark-input flex-1 rounded-xl px-4 py-2.5 text-sm" required />
-          <button type="submit" id="btn-send-ai" class="pill-white px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer shrink-0">اسأل</button>
-        </form>
+          <div id="ai-key-panel" class="hidden px-4 sm:px-6 py-3 bg-violet-950/50 border-b border-violet-400/20 shrink-0">
+            <div class="max-w-2xl flex flex-col sm:flex-row gap-2">
+              <input id="ai-api-key-input" type="password" placeholder="الصق مفتاح Gemini API الخاص بك (يُحفظ في متصفحك فقط بأمان)" class="dark-input flex-1 rounded-xl px-3.5 py-2 text-xs" />
+              <button type="button" id="btn-save-ai-key" class="pill-white px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">حفظ المفتاح</button>
+            </div>
+            <p class="text-[11px] text-purple-200/60 mt-1.5">المفتاح يُحفظ محلياً داخل متصفحك فقط ولا يُنشر في كود الموقع العام.</p>
+          </div>
+
+          <div id="ai-messages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-3"></div>
+
+          <!-- Attached File Preview Chip -->
+          <div id="ai-attachment-bar" class="hidden mx-4 sm:mx-6 mb-2 px-3.5 py-2 rounded-xl bg-violet-500/15 border border-violet-400/35 flex items-center justify-between gap-2 text-xs shrink-0">
+            <span id="ai-attachment-name" class="text-violet-100 font-bold truncate">—</span>
+            <button type="button" id="btn-ai-clear-file" class="text-purple-200/75 hover:text-white cursor-pointer px-1">✕</button>
+          </div>
+
+          <form id="ai-form" class="px-4 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#0b0718]/75 shrink-0 flex items-center gap-2">
+            <label title="إرفاق صورة أو PDF ليحلّه المساعد" class="shrink-0 w-10 h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center cursor-pointer text-purple-200 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              <input id="ai-file-input" type="file" class="hidden" accept="image/*,.pdf" />
+            </label>
+            <input id="ai-input" type="text" placeholder="اسأل في العربي، أو أرفق ملف/صورة ليحلّها، أو اطلب ملخص جاهز كـ PDF..." class="dark-input flex-1 rounded-xl px-4 py-2.5 text-sm" />
+            <button type="submit" id="btn-send-ai" class="pill-white px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer shrink-0">إرسال</button>
+          </form>
+        </div>
       </section>
     </main>
   </div>
@@ -583,7 +606,7 @@
     const CLOUDINARY_UPLOAD_PRESET = "class10a_upload";
 
     const JITSI_ROOM_NAME = "Saffana-Class-10A-Jordan";
-    const EDIT_DELETE_WINDOW_MS = 10 * 1000; // 10 ثوانٍ فقط للطلاب
+    const EDIT_DELETE_WINDOW_MS = 30 * 1000; // 30 ثانية فقط للطلاب (بدون عداد)
     const MAX_INLINE_FILE_BYTES = 550 * 1024;
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='40' fill='%232e1065'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%23c4b5fd'/%3E%3Cpath d='M16 68c4-14 14-20 24-20s20 6 24 20' fill='%23a78bfa'/%3E%3C/svg%3E";
 
@@ -959,7 +982,7 @@
       $('dm-active-banner').classList.add('hidden');
       $('chat-conversation-wrap').classList.remove('hidden');
       $('chat-header-title').textContent = 'محادثة الصف الجماعية (10-A)';
-      $('chat-header-sub').textContent = 'اسحب الرسالة لليمين للرد · التعديل والحذف خلال 10 ثوانٍ';
+      $('chat-header-sub').textContent = 'اسحب الرسالة لليمين للرد · التعديل والحذف خلال 30 ثانية';
       cancelReplyOrEdit();
       subscribeGroupChat();
     });
@@ -1172,8 +1195,8 @@
                 <div class="flex items-center gap-2 text-[10px] text-purple-200/50">
                   <span>${formatTime(m.createdAt)}${m.editedAt ? ' · تم التعديل' : ''}</span>
                   <button type="button" data-reply="${doc.id}" class="text-violet-200 hover:text-white cursor-pointer font-bold">رد</button>
-                  ${canEdit ? `<button type="button" data-edit="${doc.id}" data-created="${createdMs}" class="timed-action text-sky-300 hover:text-sky-200 cursor-pointer font-bold">تعديل (${remainingSec}ث)</button>` : ''}
-                  ${canDelete ? `<button type="button" data-del="${doc.id}" data-created="${createdMs}" class="${currentUser.role === 'teacher' && !mine ? '' : (mine ? 'timed-action ' : '')}text-rose-300 hover:text-rose-200 cursor-pointer font-bold">حذف${mine && currentUser.role !== 'teacher' ? ` (${remainingSec}ث)` : ''}</button>` : ''}
+                  ${canEdit ? `<button type="button" data-edit="${doc.id}" data-created="${createdMs}" class="timed-action text-sky-300 hover:text-sky-200 cursor-pointer font-bold">تعديل</button>` : ''}
+                  ${canDelete ? `<button type="button" data-del="${doc.id}" data-created="${createdMs}" class="${currentUser.role === 'teacher' && !mine ? '' : (mine ? 'timed-action ' : '')}text-rose-300 hover:text-rose-200 cursor-pointer font-bold">حذف</button>` : ''}
                 </div>
               </div>
               ${body}
@@ -1207,7 +1230,7 @@
       box.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => {
         const createdMs = Number(btn.dataset.created || 0);
         if (Date.now() - createdMs > EDIT_DELETE_WINDOW_MS) {
-          showToast('انتهت مدة التعديل (10 ثوانٍ)', 'error');
+          showToast('انتهت مدة التعديل (30 ثانية)', 'error');
           btn.remove();
           return;
         }
@@ -1218,7 +1241,7 @@
       box.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => {
         const createdMs = Number(btn.dataset.created || 0);
         if (currentUser.role !== 'teacher' && Date.now() - createdMs > EDIT_DELETE_WINDOW_MS) {
-          showToast('انتهت مدة الحذف (10 ثوانٍ)', 'error');
+          showToast('انتهت مدة الحذف (30 ثانية)', 'error');
           btn.remove();
           return;
         }
@@ -1236,7 +1259,7 @@
           btn.remove();
         } else {
           const isEdit = btn.hasAttribute('data-edit');
-          btn.textContent = `${isEdit ? 'تعديل' : 'حذف'} (${rem}ث)`;
+          btn.textContent = isEdit ? 'تعديل' : 'حذف';
         }
       });
     }, 1000);
@@ -1254,7 +1277,7 @@
     function startEdit(id, colRef, oldText) {
       replyDraft = null;
       editDraft = { id, colRef, oldText };
-      $('reply-bar-label').textContent = 'تعديل رسالتك (خلال 10 ثوانٍ)';
+      $('reply-bar-label').textContent = 'تعديل رسالتك';
       $('reply-bar-preview').textContent = oldText;
       $('reply-bar').classList.remove('hidden');
       $('chat-text-input').value = oldText;
@@ -1522,8 +1545,20 @@
         });
     }
 
-    // ==================== ARABIC AI ASSISTANT (GEMINI) ====================
+    // ==================== ARABIC AI ASSISTANT (GEMINI + HISTORY + FILES + PDF EXPORT) ====================
+    // ضع رابط Cloudflare Worker هنا لاحقاً ليعمل المساعد لجميع الطلاب بدون مفتاح
+    const AI_WORKER_URL = "";
     const AI_KEY_STORAGE = 'saffana_gemini_api_key';
+    const AI_SESSIONS_KEY = 'saffana_ai_sessions_v1';
+    let aiSessions = [];
+    let currentAiSessionId = null;
+    let aiPendingFile = null; // { name, mimeType, base64 }
+
+    if (AI_WORKER_URL) {
+      $('btn-ai-settings').classList.add('hidden');
+      $('ai-key-panel').classList.add('hidden');
+    }
+
     $('ai-api-key-input').value = localStorage.getItem(AI_KEY_STORAGE) || '';
     $('btn-ai-settings').addEventListener('click', () => $('ai-key-panel').classList.toggle('hidden'));
     $('btn-save-ai-key').addEventListener('click', () => {
@@ -1534,56 +1569,258 @@
       showToast('تم حفظ مفتاح Gemini API في متصفحك', 'success');
     });
 
-    function appendAiBubble(role, text) {
-      const box = $('ai-messages');
-      const div = document.createElement('div');
-      div.className = role === 'user'
-        ? 'mr-auto max-w-xl p-3.5 rounded-2xl bg-violet-600/30 border border-violet-400/35 text-sm text-white whitespace-pre-wrap leading-relaxed'
-        : 'ml-auto max-w-2xl p-4 rounded-2xl bg-white/[0.05] border border-white/10 text-sm text-purple-50 whitespace-pre-wrap leading-relaxed';
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-      return div;
+    $('btn-toggle-ai-history').addEventListener('click', () => {
+      const p = $('ai-history-panel');
+      if (p.classList.contains('hidden')) { p.classList.remove('hidden'); p.classList.add('flex'); }
+      else { p.classList.add('hidden'); p.classList.remove('flex'); }
+    });
+
+    function loadAiSessions() {
+      try { aiSessions = JSON.parse(localStorage.getItem(AI_SESSIONS_KEY) || '[]'); }
+      catch { aiSessions = []; }
+      if (!Array.isArray(aiSessions)) aiSessions = [];
+      renderAiSessionsList();
+      if (!currentAiSessionId) renderAiWelcome();
     }
+
+    function saveAiSessions() {
+      try { localStorage.setItem(AI_SESSIONS_KEY, JSON.stringify(aiSessions.slice(0, 25))); } catch {}
+      renderAiSessionsList();
+    }
+
+    function renderAiSessionsList() {
+      const list = $('ai-sessions-list');
+      if (!aiSessions.length) {
+        list.innerHTML = '<p class="text-[11px] text-purple-200/45 text-center py-6">لا توجد محادثات سابقة</p>';
+        return;
+      }
+      list.innerHTML = aiSessions.map(s => `
+        <div class="group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition ${s.id === currentAiSessionId ? 'bg-violet-600/30 border border-violet-400/35 text-white' : 'hover:bg-white/[0.06] text-purple-200/80 border border-transparent'}" data-open-aisess="${s.id}">
+          <span class="truncate flex-1 font-semibold">${escapeHtml(s.title || 'محادثة عربي')}</span>
+          <button type="button" data-del-aisess="${s.id}" class="opacity-60 hover:opacity-100 text-rose-300 text-[11px] px-1 cursor-pointer">✕</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-open-aisess]').forEach(el => el.addEventListener('click', ev => {
+        if (ev.target.closest('[data-del-aisess]')) return;
+        const sess = aiSessions.find(x => x.id === el.dataset.openAisess);
+        if (!sess) return;
+        currentAiSessionId = sess.id;
+        aiHistory = (sess.messages || []).map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+        const box = $('ai-messages');
+        box.innerHTML = '';
+        (sess.messages || []).forEach(m => appendAiBubble(m.role, m.text, m.fileName));
+        renderAiSessionsList();
+      }));
+      list.querySelectorAll('[data-del-aisess]').forEach(btn => btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        aiSessions = aiSessions.filter(x => x.id !== btn.dataset.delAisess);
+        if (currentAiSessionId === btn.dataset.delAisess) startNewAiSession();
+        saveAiSessions();
+      }));
+    }
+
+    function renderAiWelcome() {
+      $('ai-messages').innerHTML = `
+        <div class="max-w-2xl p-4 rounded-2xl bg-violet-500/12 border border-violet-400/25 text-sm text-purple-100 leading-relaxed">
+          أهلاً بك! أنا <strong class="text-white">مساعد اللغة العربية (الصف العاشر — الفصل الثاني)</strong>.
+          <ul class="mt-2 space-y-1 text-xs text-purple-200/85 list-disc pr-5">
+            <li>اسألني في <strong class="text-white">النحو، الإعراب، الصرف، البلاغة، العروض، والنصوص</strong>.</li>
+            <li>أرفق <strong class="text-white">صورة أو ملف PDF</strong> من زر المشبك لأحلّه لك خطوة بخطوة.</li>
+            <li>اطلب <strong class="text-white">«اعمل لي ملخص»</strong> وبعدها اضغط زر <strong class="text-white">«تحميل كـ PDF»</strong> تحت ردي.</li>
+          </ul>
+        </div>`;
+    }
+
+    function startNewAiSession() {
+      currentAiSessionId = null;
+      aiHistory = [];
+      renderAiWelcome();
+      renderAiSessionsList();
+    }
+    $('btn-ai-new-chat').addEventListener('click', startNewAiSession);
+
+    function formatAiMarkdown(raw) {
+      let s = escapeHtml(raw || '');
+      s = s.replace(/^### (.+)$/gm, '<h4 class="text-sm font-extrabold text-violet-200 mt-3 mb-1">$1</h4>');
+      s = s.replace(/^## (.+)$/gm, '<h3 class="text-base font-extrabold text-white mt-3 mb-1">$1</h3>');
+      s = s.replace(/^# (.+)$/gm, '<h2 class="text-lg font-extrabold text-white mt-3 mb-1">$1</h2>');
+      s = s.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-extrabold">$1</strong>');
+      s = s.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-black/35 text-violet-200 text-xs">$1</code>');
+      s = s.replace(/^[*-] (.+)$/gm, '<li class="mr-4 list-disc">$1</li>');
+      s = s.replace(/\n/g, '<br/>');
+      return s;
+    }
+
+    function exportTextToPdf(title, rawText) {
+      const win = window.open('', '_blank');
+      if (!win) return showToast('اسمح للنوافذ المنبثقة لحفظ الملف كـ PDF', 'error');
+      const bodyHtml = formatAiMarkdown(rawText)
+        .replace(/text-white/g, 'text-slate-900')
+        .replace(/text-violet-200/g, 'text-purple-800')
+        .replace(/bg-black\/35/g, 'bg-slate-100');
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+        <style>
+          body{font-family:'Cairo',system-ui,sans-serif;padding:36px 40px;color:#111827;line-height:1.85;background:#fff}
+          .head{border-bottom:2px solid #7c3aed;padding-bottom:12px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center}
+          .head h1{margin:0;font-size:20px;color:#4c1d95}
+          .head span{font-size:12px;color:#6b7280}
+          .content{font-size:14.5px}
+          @media print{.no-print{display:none}}
+        </style></head><body>
+        <div class="head"><h1>صفّنا — ${escapeHtml(title)}</h1><span>اللغة العربية · الصف العاشر</span></div>
+        <div class="content">${bodyHtml}</div>
+        <div class="no-print" style="margin-top:28px;text-align:center">
+          <button onclick="window.print()" style="padding:10px 22px;background:#6d28d9;color:#fff;border:0;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer">حفظ كـ PDF / طباعة</button>
+        </div>
+        <script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
+      win.document.close();
+    }
+
+    function appendAiBubble(role, text, fileName = '') {
+      const box = $('ai-messages');
+      const wrap = document.createElement('div');
+      if (role === 'user') {
+        wrap.className = 'mr-auto max-w-xl p-3.5 rounded-2xl bg-violet-600/30 border border-violet-400/35 text-sm text-white leading-relaxed';
+        wrap.innerHTML = (fileName ? `<div class="mb-1.5 inline-block px-2.5 py-0.5 rounded-lg bg-black/30 text-[11px] text-violet-200">${escapeHtml(fileName)}</div><br/>` : '') +
+                         `<span class="whitespace-pre-wrap">${escapeHtml(text)}</span>`;
+      } else {
+        wrap.className = 'ml-auto max-w-2xl p-4 rounded-2xl bg-white/[0.05] border border-white/10 text-sm text-purple-50 leading-relaxed space-y-2.5';
+        const content = document.createElement('div');
+        content.className = 'ai-reply-body';
+        content.innerHTML = formatAiMarkdown(text);
+        wrap.appendChild(content);
+
+        const bar = document.createElement('div');
+        bar.className = 'pt-2 border-t border-white/[0.07] flex items-center gap-2 text-[11px]';
+        const pdfBtn = document.createElement('button');
+        pdfBtn.type = 'button';
+        pdfBtn.className = 'px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/30 text-violet-100 font-bold cursor-pointer';
+        pdfBtn.textContent = 'تحميل كـ PDF';
+        pdfBtn.addEventListener('click', () => exportTextToPdf('ملخص اللغة العربية', content.dataset.raw || text));
+        bar.appendChild(pdfBtn);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-purple-200 font-bold cursor-pointer';
+        copyBtn.textContent = 'نسخ النص';
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(content.dataset.raw || text).then(() => showToast('تم نسخ الإجابة', 'success'));
+        });
+        bar.appendChild(copyBtn);
+
+        content.dataset.raw = text;
+        wrap.appendChild(bar);
+        wrap._contentEl = content;
+      }
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+      return wrap;
+    }
+
+    // Attach image/PDF to AI prompt
+    $('ai-file-input').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 4 * 1024 * 1024) {
+        e.target.value = '';
+        return showToast('يرجى اختيار صورة أو ملف PDF أصغر من 4 MB', 'error');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        const base64 = res.split(',')[1] || '';
+        aiPendingFile = { name: f.name, mimeType: f.type || 'application/pdf', base64 };
+        $('ai-attachment-name').textContent = f.name;
+        $('ai-attachment-bar').classList.remove('hidden');
+      };
+      reader.readAsDataURL(f);
+      e.target.value = '';
+    });
+    $('btn-ai-clear-file').addEventListener('click', () => {
+      aiPendingFile = null;
+      $('ai-attachment-bar').classList.add('hidden');
+    });
 
     $('ai-form').addEventListener('submit', async e => {
       e.preventDefault();
       const inp = $('ai-input');
       const q = inp.value.trim();
-      if (!q) return;
+      const attached = aiPendingFile;
+      if (!q && !attached) return;
+
       const apiKey = localStorage.getItem(AI_KEY_STORAGE) || '';
-      if (!apiKey) {
+      if (!AI_WORKER_URL && !apiKey) {
         $('ai-key-panel').classList.remove('hidden');
         return showToast('أدخل مفتاح Gemini API أولاً لتشغيل المساعد', 'error');
       }
+
+      const displayPrompt = q || `حل أو لخّص هذا الملف المرفق (${attached.name})`;
       inp.value = '';
-      appendAiBubble('user', q);
-      const pending = appendAiBubble('model', 'جاري التفكير...');
+      aiPendingFile = null;
+      $('ai-attachment-bar').classList.add('hidden');
+
+      if (!currentAiSessionId) {
+        currentAiSessionId = 'ai_' + Date.now();
+        aiSessions.unshift({ id: currentAiSessionId, title: displayPrompt.slice(0, 34), messages: [] });
+      }
+      const sess = aiSessions.find(x => x.id === currentAiSessionId);
+
+      appendAiBubble('user', displayPrompt, attached ? attached.name : '');
+      const pendingWrap = appendAiBubble('model', 'جاري التفكير وإعداد الإجابة...');
       const btn = $('btn-send-ai'); btn.disabled = true;
 
       try {
-        aiHistory.push({ role: 'user', parts: [{ text: q }] });
-        const sysPrompt = 'أنت مساعد دراسي ذكي مخصّص لطلاب الصف العاشر في الأردن (Class 10-A). مهمتك محصورة فقط في مادة اللغة العربية والدراسة (القواعد، الإعراب، البلاغة، العروض، الأدب، النصوص، والتلخيص). إذا سألك الطالب عن أي موضوع خارج الدراسة أو اللغة العربية، اعتذر بلطف وأعِد توجيهه للأسئلة الدراسية. أجب دائماً باللغة العربية الواضحة وبأسلوب تعليمي مبسّط.';
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sysPrompt }] },
-            contents: aiHistory.slice(-10)
-          })
-        });
+        const userParts = [{ text: displayPrompt }];
+        if (attached) userParts.push({ inlineData: { mimeType: attached.mimeType, data: attached.base64 } });
+        aiHistory.push({ role: 'user', parts: userParts });
+
+        const sysPrompt = 'أنت مساعد دراسي ذكي وودود مخصّص فقط لمادة اللغة العربية لطلاب الصف العاشر — الفصل الثاني (المنهاج الأردني) داخل منصة صفّنا. أسلوبك منظم وواضح (عناوين، نقاط، أمثلة، وإعراب مرتّب) كأفضل معلم لغة عربية. حدودك الصارمة: (1) أجب فقط عن مادة اللغة العربية (القواعد، الإعراب، الصرف، البلاغة، العروض، الأدب، النصوص، الملخصات، وحل أوراق العمل والملفات المرفقة). (2) إذا سألك الطالب عن أي موضوع خارج الدراسة أو اللغة العربية، اعتذر بلطف في جملة واحدة وأعِد توجيهه لمادة العربي. (3) إذا أرفق الطالب صورة أو ملف PDF دراسي، اقرأه وحلّه أو لخّصه بدقة ووضوح بحيث يسهل تحميله كملف PDF.';
+
+        let res;
+        if (AI_WORKER_URL) {
+          res = await fetch(AI_WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: aiHistory.slice(-10) })
+          });
+        } else {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysPrompt }] },
+              contents: aiHistory.slice(-10)
+            })
+          });
+        }
         const data = await res.json();
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (!reply) throw new Error(data?.error?.message || 'لم يصل رد من Gemini');
-        pending.textContent = reply;
+
+        if (pendingWrap._contentEl) {
+          pendingWrap._contentEl.innerHTML = formatAiMarkdown(reply);
+          pendingWrap._contentEl.dataset.raw = reply;
+        }
         aiHistory.push({ role: 'model', parts: [{ text: reply }] });
+        if (sess) {
+          sess.messages.push({ role: 'user', text: displayPrompt, fileName: attached ? attached.name : '' });
+          sess.messages.push({ role: 'model', text: reply });
+          saveAiSessions();
+        }
+        $('ai-messages').scrollTop = $('ai-messages').scrollHeight;
       } catch (err) {
-        pending.textContent = 'تعذّر الاتصال: ' + (err.message || 'تحقق من مفتاح API');
+        const errMsg = 'تعذّر الاتصال: ' + (err.message || 'تحقق من مفتاح API');
+        if (pendingWrap._contentEl) {
+          pendingWrap._contentEl.textContent = errMsg;
+          pendingWrap._contentEl.dataset.raw = errMsg;
+        }
         aiHistory.pop();
       } finally {
         btn.disabled = false;
       }
     });
+
+    loadAiSessions();
 
     // ==================== TEACHER ADMIN PANEL ====================
     $('btn-open-admin').addEventListener('click', () => {
