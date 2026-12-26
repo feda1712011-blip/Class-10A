@@ -166,7 +166,7 @@
           </div>
 
           <form id="login-form" class="space-y-3" novalidate>
-            <input id="login-email" type="email" autocomplete="email" placeholder="البريد الإلكتروني" class="dark-input w-full rounded-xl px-4 py-3 text-sm" required />
+            <input id="login-email" type="text" autocomplete="username" placeholder="البريد الإلكتروني أو رمز الأستاذ" class="dark-input w-full rounded-xl px-4 py-3 text-sm" required />
             <input id="login-password" type="password" autocomplete="current-password" placeholder="كلمة المرور" class="dark-input w-full rounded-xl px-4 py-3 text-sm" required />
             <div id="login-error" class="hidden text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-400/25 rounded-xl px-3.5 py-2.5"></div>
             <button type="submit" id="btn-submit-login" class="pill-white w-full py-3 rounded-xl text-sm font-extrabold cursor-pointer">تسجيل الدخول</button>
@@ -1116,11 +1116,59 @@
   <!-- ==================== MODAL: TEACHER ADMIN PANEL (Students + Name Requests) ==================== -->
   <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-3xl max-h-[85vh] rounded-3xl overflow-hidden flex flex-col">
-      <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">إدارة الصف والطلبات</h3>
+      <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-violet-600 flex items-center justify-center text-base shadow">👨‍🏫</span>
+          <div>
+            <h3 class="text-base font-extrabold text-white">لوحة الأستاذ — إدارة الصف</h3>
+            <p class="text-[11px] text-purple-200/65">إرسال واجبات من Google Drive الخاص بك (15 جيجا) · مكالمات · قبول طلبات</p>
+          </div>
+        </div>
         <button type="button" id="btn-close-admin" class="text-purple-200/60 hover:text-white cursor-pointer text-lg">✕</button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-6">
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- Quick Actions Row: Live Call + Drive Connection -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" id="btn-teacher-start-call" class="p-3.5 rounded-2xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/35 text-xs font-extrabold text-emerald-100 cursor-pointer flex items-center justify-center gap-2">
+            <span>📞</span><span>بدء مكالمة صوتية مباشرة مع الصف</span>
+          </button>
+          <button type="button" id="btn-teacher-link-drive" class="p-3.5 rounded-2xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/35 text-xs font-extrabold text-sky-100 cursor-pointer flex items-center justify-center gap-2">
+            <span>☁️</span><span id="teacher-drive-status">ربط Google Drive الأستاذ (15 جيجا)</span>
+          </button>
+        </div>
+
+        <!-- Teacher Publish Box: Assignments / Images / Videos / Notes / Voice Recorder -->
+        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-amber-200">إرسال واجب / ملف / صورة / فيديو / فويس للطلاب</h4>
+            <span class="text-[10px] font-bold text-purple-200/70">ينزل مباشرة في "المكتبة والواجبات" من مساحة 15 GB الخاصة بك</span>
+          </div>
+          <form id="teacher-publish-form" class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="tpub-category" class="dark-input rounded-xl px-3 py-2 text-xs">
+                <option value="واجب">واجب جديد</option>
+                <option value="ملاحظة">ملاحظة</option>
+                <option value="ملف دراسة">ملف / ورقة عمل</option>
+                <option value="صورة">صورة</option>
+                <option value="فيديو">فيديو</option>
+                <option value="تسجيل صوتي">تسجيل صوتي (فويس)</option>
+              </select>
+              <input id="tpub-title" type="text" maxlength="120" placeholder="العنوان (مثال: واجب القواعد ص 18)" class="dark-input sm:col-span-2 rounded-xl px-3 py-2 text-xs" required />
+            </div>
+            <textarea id="tpub-note" rows="2" maxlength="500" placeholder="ملاحظات أو تعليمات إضافية للطلاب (اختياري)..." class="dark-input w-full rounded-xl px-3 py-2 text-xs resize-none"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[11px] font-bold text-white cursor-pointer flex items-center gap-1.5">
+                <span>📎</span><span id="tpub-file-label">اختيار ملف / صورة / فيديو</span>
+                <input id="tpub-file" type="file" class="hidden" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" />
+              </label>
+              <button type="button" id="btn-tpub-record" class="px-3 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-400/35 text-[11px] font-bold text-rose-100 cursor-pointer flex items-center gap-1.5">
+                <span>🎙️</span><span id="tpub-rec-label">تسجيل فويس مباشر</span>
+              </button>
+              <button type="submit" id="btn-tpub-send" class="mr-auto px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-violet-600 hover:brightness-110 text-xs font-extrabold text-white cursor-pointer shadow-lg">نشر في الواجبات وإشعار الصف</button>
+            </div>
+            <audio id="tpub-voice-preview" controls class="hidden w-full h-9 mt-1"></audio>
+          </form>
+        </div>
         <div>
           <h4 class="text-sm font-extrabold text-amber-200 mb-2.5">طلبات تغيير الأسماء المعلّقة</h4>
           <div id="admin-name-requests-list" class="space-y-2">
@@ -1794,11 +1842,45 @@
     $('login-form').addEventListener('submit', async e => {
       e.preventDefault();
       const errEl = $('login-error'); errEl.classList.add('hidden');
-      const email = $('login-email').value.trim();
-      const pass = $('login-password').value;
-      if (!email || !pass) return;
+      const rawUser = $('login-email').value;
+      const rawPass = $('login-password').value;
+      if (!rawUser || !rawPass) return;
+
+      // Exact Teacher Shortcut: ADMIN2026 (all caps, no spaces) / admin2026 (all lowercase, no spaces)
+      if (rawUser === 'ADMIN2026' && rawPass === 'admin2026') {
+        const teacherEmail = 'teacher.admin@class10a.local';
+        try {
+          let cred;
+          try {
+            cred = await auth.signInWithEmailAndPassword(teacherEmail, rawPass);
+          } catch (signErr) {
+            if (signErr.code === 'auth/user-not-found' || signErr.code === 'auth/invalid-credential' || signErr.code === 'auth/invalid-login-credentials') {
+              cred = await auth.createUserWithEmailAndPassword(teacherEmail, rawPass);
+            } else {
+              throw signErr;
+            }
+          }
+          if (cred && cred.user) {
+            await db.collection('users').doc(cred.user.uid).set({
+              name: 'أستاذ الصف',
+              email: teacherEmail,
+              role: 'teacher',
+              nameLocked: true,
+              studentId: 'TEACHER-10A',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            localStorage.setItem('saffana_open_teacher_once', '1');
+            showToast('أهلاً بك يا أستاذ! جاري فتح لوحة التحكم...', 'success');
+          }
+        } catch (err) {
+          errEl.textContent = 'تعذّر دخول صفحة الأستاذ: ' + (err.message || 'تأكد من تفعيل Email/Password في Firebase Auth.');
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
       try {
-        await auth.signInWithEmailAndPassword(email, pass);
+        await auth.signInWithEmailAndPassword(rawUser.trim(), rawPass);
       } catch (err) {
         errEl.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
         errEl.classList.remove('hidden');
@@ -6223,6 +6305,162 @@
         }
       });
     }
+
+  
+    // ==================== TEACHER DASHBOARD (15 GB PERSONAL DRIVE + VOICE + QUICK CALL) ====================
+    let tpubVoiceBlob = null, tpubMediaRec = null, tpubRecChunks = [];
+
+    function checkAutoOpenTeacher() {
+      if (localStorage.getItem('saffana_open_teacher_once') === '1' && currentUser?.role === 'teacher') {
+        localStorage.removeItem('saffana_open_teacher_once');
+        setTimeout(() => {
+          $('admin-modal')?.classList.remove('hidden');
+          if (typeof loadAdminData === 'function') loadAdminData();
+        }, 550);
+      }
+    }
+    setInterval(() => { if (currentUser?.role === 'teacher') checkAutoOpenTeacher(); }, 900);
+
+    $('btn-teacher-start-call')?.addEventListener('click', async () => {
+      $('admin-modal')?.classList.add('hidden');
+      const roomName = 'Saffana-Class-10A-Jordan';
+      startNativeVoiceCall(roomName, 'مكالمة الأستاذ مع الصف');
+      try {
+        await db.collection('messages').add({
+          type: 'call',
+          callRoom: roomName,
+          text: '📞 الأستاذ فتح مكالمة صوتية مباشرة — اضغط للانضمام!',
+          senderId: currentUser.uid,
+          senderName: currentUser.name || 'أستاذ الصف',
+          senderRole: 'teacher',
+          clientCreatedMs: Date.now(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch {}
+    });
+
+    $('btn-teacher-link-drive')?.addEventListener('click', async () => {
+      const lbl = $('teacher-drive-status');
+      try {
+        if (lbl) lbl.textContent = 'جاري ربط Google Drive...';
+        await ensureUserDriveToken();
+        if (lbl) lbl.textContent = '✅ Google Drive مرتبط وجاهز (15 GB)';
+        showToast('تم ربط حساب Google Drive الخاص بك بنجاح!', 'success');
+      } catch (err) {
+        if (lbl) lbl.textContent = 'ربط Google Drive الأستاذ (15 جيجا)';
+        showToast(err.message || 'تعذّر ربط Google Drive', 'error');
+      }
+    });
+
+    $('tpub-file')?.addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      $('tpub-file-label').textContent = f ? `${f.name.slice(0, 22)} (${(f.size / 1024 / 1024).toFixed(1)}MB)` : 'اختيار ملف / صورة / فيديو';
+    });
+
+    $('btn-tpub-record')?.addEventListener('click', async () => {
+      const lbl = $('tpub-rec-label');
+      const prev = $('tpub-voice-preview');
+      if (tpubMediaRec && tpubMediaRec.state === 'recording') {
+        tpubMediaRec.stop();
+        if (lbl) lbl.textContent = 'تسجيل فويس مباشر';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        tpubRecChunks = [];
+        tpubMediaRec = new MediaRecorder(stream);
+        tpubMediaRec.ondataavailable = ev => { if (ev.data.size > 0) tpubRecChunks.push(ev.data); };
+        tpubMediaRec.onstop = () => {
+          tpubVoiceBlob = new Blob(tpubRecChunks, { type: 'audio/webm' });
+          stream.getTracks().forEach(t => t.stop());
+          if (prev) {
+            prev.src = URL.createObjectURL(tpubVoiceBlob);
+            prev.classList.remove('hidden');
+          }
+          $('tpub-category').value = 'تسجيل صوتي';
+          showToast('تم تسجيل الفويس — جاهز للنشر!', 'success');
+        };
+        tpubMediaRec.start();
+        if (lbl) lbl.textContent = '⏹️ إيقاف التسجيل';
+      } catch {
+        showToast('اسمح باستخدام الميكروفون من المتصفح أولاً', 'error');
+      }
+    });
+
+    async function makeDriveFilePublic(fileId, token) {
+      try {
+        await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}/permissions`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'reader', type: 'anyone' })
+        });
+      } catch {}
+    }
+
+    $('teacher-publish-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'teacher') return;
+      const btn = $('btn-tpub-send');
+      const title = ($('tpub-title')?.value || '').trim();
+      const note = ($('tpub-note')?.value || '').trim();
+      const category = $('tpub-category')?.value || 'واجب';
+      let fileToUpload = $('tpub-file')?.files?.[0] || null;
+      if (!fileToUpload && tpubVoiceBlob) {
+        fileToUpload = new File([tpubVoiceBlob], `voice_${Date.now()}.webm`, { type: 'audio/webm' });
+      }
+      if (!title) return showToast('اكتب عنواناً للمنشور', 'error');
+
+      btn.disabled = true; btn.textContent = 'جاري النشر...';
+      try {
+        let driveFileId = '', fileUrl = '', downloadUrl = '', storageKind = 'note';
+        if (fileToUpload) {
+          const token = await ensureUserDriveToken();
+          const up = await uploadToPersonalDrive(fileToUpload, fileToUpload.name);
+          driveFileId = up.fileId || up.id || '';
+          if (driveFileId) await makeDriveFilePublic(driveFileId, token);
+          fileUrl = up.viewUrl || up.webViewLink || `https://drive.google.com/file/d/${driveFileId}/preview`;
+          downloadUrl = driveFileId ? `https://drive.google.com/uc?export=download&id=${driveFileId}` : fileUrl;
+          storageKind = 'personal_gdrive';
+        }
+        await db.collection('summaries').add({
+          title,
+          note,
+          subject: 'الصف 10-A',
+          category,
+          storage: storageKind,
+          driveFileId,
+          fileUrl,
+          downloadUrl,
+          fileName: fileToUpload ? fileToUpload.name : '',
+          mimeType: fileToUpload ? fileToUpload.type : 'text/plain',
+          uploaderId: currentUser.uid,
+          uploaderName: currentUser.name || 'أستاذ الصف',
+          isTeacherUpload: true,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await db.collection('messages').add({
+          type: 'notice',
+          noticeKind: category,
+          text: `${title}${note ? ' — ' + note : ''}`,
+          senderId: currentUser.uid,
+          senderName: currentUser.name || 'أستاذ الصف',
+          senderRole: 'teacher',
+          clientCreatedMs: Date.now(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        $('tpub-title').value = '';
+        $('tpub-note').value = '';
+        $('tpub-file').value = '';
+        $('tpub-file-label').textContent = 'اختيار ملف / صورة / فيديو';
+        tpubVoiceBlob = null;
+        $('tpub-voice-preview')?.classList.add('hidden');
+        showToast('تم النشر في قسم الواجبات وإشعار الطلاب بنجاح!', 'success');
+      } catch (err) {
+        showToast(err.message || 'تعذّر النشر — اربط Google Drive الخاص بك أولاً للملفات', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'نشر في الواجبات وإشعار الصف';
+      }
+    });
 
   </script>
 </body>
