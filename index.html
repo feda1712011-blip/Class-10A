@@ -3773,7 +3773,7 @@
     function startMafiaSolo() {
       const picked = 'random';
       const deck = mafiaBuildDeck(7, picked);
-      const myName = currentUserProfile?.name || currentUser?.displayName || 'أنت';
+      const myName = currentUser?.name || currentUser?.displayName || 'أنت';
       const botNames = mafiaShuffle(MAFIA_BOT_NAMES).slice(0, 6);
       mafiaState.mode = 'solo';
       mafiaState.started = true;
@@ -3963,7 +3963,7 @@
       if (!currentUser) return showToast('سجّل دخولك أولاً', 'error');
       const code = 'M' + Math.random().toString(36).slice(2, 6).toUpperCase();
       const pass = ($('mafia-create-pass')?.value || '').trim();
-      const meName = currentUserProfile?.name || currentUser.displayName || 'طالب';
+      const meName = currentUser?.name || currentUser.displayName || 'طالب';
       const players = [{ id: currentUser.uid, uid: currentUser.uid, name: meName, isBot: false, role: '', alive: true, silenced: false }];
       const docRef = await db.collection('chessGames').add({
         gameType: 'mafia',
@@ -4007,7 +4007,7 @@
         }
         if (data.phase !== 'lobby') return showToast('اللعبة بدأت بالفعل بهذه الغرفة', 'error');
         if (players.length >= 12) return showToast('الغرفة ممتلئة (12 لاعب)', 'error');
-        players.push({ id: currentUser.uid, uid: currentUser.uid, name: currentUserProfile?.name || currentUser.displayName || 'طالب', isBot: false, role: '', alive: true, silenced: false });
+        players.push({ id: currentUser.uid, uid: currentUser.uid, name: currentUser?.name || currentUser.displayName || 'طالب', isBot: false, role: '', alive: true, silenced: false });
         await d.ref.update({ playersJson: JSON.stringify(players), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
       }
       mafiaState.mode = 'online';
@@ -4031,7 +4031,7 @@
       const data = snap.data();
       const reqs = JSON.parse(data.joinRequestsJson || '[]');
       if (reqs.some(r => r.uid === currentUser.uid)) return showToast('تم إرسال طلبك مسبقاً — انتظر موافقة صاحب الغرفة', 'info');
-      reqs.push({ uid: currentUser.uid, name: currentUserProfile?.name || currentUser.displayName || 'طالب', t: Date.now() });
+      reqs.push({ uid: currentUser.uid, name: currentUser?.name || currentUser.displayName || 'طالب', t: Date.now() });
       await ref.update({ joinRequestsJson: JSON.stringify(reqs), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
       showToast(`تم إرسال طلب انضمام لغرفة ${roomCode}`, 'success');
     }
@@ -4277,7 +4277,7 @@
       const me = mafiaMe();
       if (mafiaState.started && me && (me.silenced || !me.alive || mafiaState.phase === 'night')) return;
       $('mafia-chat-input').value = '';
-      mafiaAddChat(me?.name || currentUserProfile?.name || 'لاعب', txt);
+      mafiaAddChat(me?.name || currentUser?.name || 'لاعب', txt);
       renderMafia();
       if (mafiaState.mode === 'online' && mafiaState.onlineId) {
         try {
