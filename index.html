@@ -445,9 +445,9 @@
       measurementId: "G-4RWSN9KP7H"
     };
 
-    // ضع إعدادات Cloudinary هنا لاحقاً لرفع ملفات PDF وWord الكبيرة داخل الموقع
-    const CLOUDINARY_CLOUD_NAME = "";
-    const CLOUDINARY_UPLOAD_PRESET = "";
+    // إعدادات Cloudinary المربوطة لرفع الصور وملفات PDF وWord والفويسات مباشرة داخل الموقع
+    const CLOUDINARY_CLOUD_NAME = "s6bm4moh";
+    const CLOUDINARY_UPLOAD_PRESET = "class10a_upload";
 
     const JITSI_ROOM_NAME = "Saffana-Class-10A-Jordan";
     const MAX_STUDENTS = 40;
@@ -625,7 +625,7 @@
           fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
           const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: 'POST', body: fd });
           const data = await res.json();
-          if (!data.secure_url) throw new Error('فشل رفع الملف');
+          if (!data.secure_url) throw new Error((data.error && data.error.message) || 'فشل رفع الملف');
           return { url: data.secure_url, name: filename, size: fileOrBlob.size || 0, type: fileOrBlob.type || '' };
         }
         if (fileOrBlob.size > MAX_INLINE_FILE_BYTES) {
