@@ -636,57 +636,101 @@
           </div>
         </div>
 
-        <!-- 2) FOOTBALL AUCTION DRAFT (5v5 or 11v11) -->
-        <div id="game-auction" class="hidden max-w-4xl mx-auto space-y-4">
-          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
+        <!-- 2) FOOTBALL AUCTION DRAFT (PITCH FORMATION BOX ON LEFT + VS AI + CUSTOM BID + RANDOM FALLBACK) -->
+        <div id="game-auction" class="hidden max-w-5xl mx-auto space-y-4">
+          <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <select id="auc-size" class="dark-input rounded-xl px-3 py-1.5 text-xs">
-                <option value="5">خماسية (5 ضد 5) — ميزانية 120M</option>
-                <option value="11">كاملة (11 ضد 11) — ميزانية 280M</option>
+                <option value="5">خماسية (5 ضد 5) — ميزانية 100M</option>
+                <option value="11">كاملة (11 ضد 11) — ميزانية 200M</option>
               </select>
-              <button type="button" id="btn-auc-start" class="px-3.5 py-1.5 rounded-xl bg-emerald-600/40 hover:bg-emerald-600/60 border border-emerald-400/35 text-xs font-bold text-white cursor-pointer">بدء مزاد جديد</button>
+              <button type="button" id="btn-auc-start" class="px-4 py-1.5 rounded-xl bg-emerald-600/45 hover:bg-emerald-600/65 border border-emerald-400/35 text-xs font-extrabold text-white cursor-pointer">بدء تحدّي جديد ⚽</button>
             </div>
-            <span id="auc-status" class="text-xs font-extrabold text-emerald-200">جاهز للانطلاق</span>
+            <span id="auc-status" class="text-xs font-extrabold text-emerald-200">اختر التشكيلة وابدأ المزاد ضد AI!</span>
           </div>
 
-          <div id="auc-current-card" class="hidden p-5 rounded-3xl bg-gradient-to-br from-emerald-950/50 to-violet-950/50 border border-emerald-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="space-y-1 text-center sm:text-right">
-              <span id="auc-player-pos" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-200 border border-amber-400/35">FW</span>
-              <h3 id="auc-player-name" class="text-xl font-extrabold text-white">—</h3>
-              <p class="text-xs text-purple-200/75">التقييم: <span id="auc-player-ovr" class="font-extrabold text-emerald-300">90</span> · السعر الابتدائي: <span id="auc-player-base" class="font-extrabold text-amber-300">$15M</span></p>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Auction Block & Budgets (Right in RTL: 7 cols) -->
+            <div class="lg:col-span-7 space-y-3">
+              <!-- Budgets Summary -->
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3 rounded-2xl bg-violet-500/12 border border-violet-400/30">
+                  <div class="flex items-center justify-between text-xs font-extrabold">
+                    <span class="text-violet-200">فريقك (أنت)</span>
+                    <span id="auc-t1-meta" class="text-white font-mono">$100M · 0/5</span>
+                  </div>
+                </div>
+                <div class="p-3 rounded-2xl bg-sky-500/12 border border-sky-400/30">
+                  <div class="flex items-center justify-between text-xs font-extrabold">
+                    <span class="text-sky-200">فريق AI</span>
+                    <span id="auc-t2-meta" class="text-white font-mono">$100M · 0/5</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Current Player Auction Card -->
+              <div id="auc-current-card" class="hidden p-5 rounded-3xl bg-gradient-to-br from-emerald-950/60 to-violet-950/60 border border-emerald-400/35 space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span id="auc-slot-label" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-500/30 text-violet-100 border border-violet-300/35">الجولة 1/5</span>
+                      <span id="auc-player-pos" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/35">حارس</span>
+                    </div>
+                    <h3 id="auc-player-name" class="text-2xl font-extrabold text-white">—</h3>
+                    <p class="text-xs text-purple-200/80">التقييم: <span id="auc-player-ovr" class="font-extrabold text-emerald-300">90</span> · السعر الابتدائي: <span id="auc-player-base" class="font-extrabold text-amber-300">$10M</span></p>
+                  </div>
+                  <div class="text-left bg-black/35 px-3.5 py-2 rounded-2xl border border-white/10 shrink-0">
+                    <p class="text-[10px] text-purple-200/60">أعلى مزايدة</p>
+                    <p id="auc-high-bid" class="text-xl font-extrabold font-mono text-white">$10M</p>
+                    <p id="auc-high-owner" class="text-[11px] font-bold text-emerald-300">لا يوجد بعد</p>
+                  </div>
+                </div>
+
+                <!-- Quick Bid + Custom Amount -->
+                <div class="space-y-2.5 pt-2 border-t border-white/10">
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-auc-inc="5" class="px-3 py-1.5 rounded-xl bg-violet-600/45 hover:bg-violet-600/65 text-xs font-extrabold text-white cursor-pointer">+5M</button>
+                    <button type="button" data-auc-inc="10" class="px-3 py-1.5 rounded-xl bg-violet-600/45 hover:bg-violet-600/65 text-xs font-extrabold text-white cursor-pointer">+10M</button>
+                    <button type="button" data-auc-inc="20" class="px-3 py-1.5 rounded-xl bg-violet-600/45 hover:bg-violet-600/65 text-xs font-extrabold text-white cursor-pointer">+20M</button>
+                    <button type="button" data-auc-inc="30" class="px-3 py-1.5 rounded-xl bg-violet-600/45 hover:bg-violet-600/65 text-xs font-extrabold text-white cursor-pointer">+30M</button>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <input id="auc-custom-bid" type="number" min="1" placeholder="اكتب الرقم (مليون)" class="dark-input flex-1 min-w-[130px] rounded-xl px-3 py-2 text-xs font-mono" />
+                    <button type="button" id="btn-auc-custom-bid" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-extrabold text-white cursor-pointer">زايد الآن</button>
+                    <button type="button" id="btn-auc-lock" class="px-4 py-2 rounded-xl bg-emerald-600/60 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer">تثبيت / بيع ✓</button>
+                    <button type="button" id="btn-auc-pass" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-xs font-bold text-rose-100 cursor-pointer">انسحاب</button>
+                  </div>
+                </div>
+                <p id="auc-log" class="text-[11px] text-purple-100/80 bg-black/25 rounded-xl px-3 py-2 border border-white/[0.06]">ابدأ المزايدة أو اكتب السعر اللي بدك إياه!</p>
+              </div>
+
+              <!-- Judge Button + Result Box -->
+              <div class="flex justify-center">
+                <button type="button" id="btn-auc-judge" class="hidden px-6 py-3 rounded-2xl bg-amber-500/30 hover:bg-amber-500/45 border border-amber-400/45 text-sm font-extrabold text-amber-100 cursor-pointer shadow-lg">حكم النتيجة وإعلان الفائز (AI) 🏆</button>
+              </div>
+              <div id="auc-result-box" class="hidden p-5 rounded-3xl bg-white/[0.05] border border-amber-400/35 text-center space-y-2"></div>
             </div>
-            <div class="flex flex-col items-center gap-2">
-              <p class="text-xs text-purple-200/80">أعلى مزايدة: <span id="auc-high-bid" class="font-extrabold text-white">$0M</span> <span id="auc-high-owner" class="text-violet-200"></span></p>
-              <div class="flex flex-wrap justify-center gap-2">
-                <button type="button" data-auc-bid="1" class="px-3 py-1.5 rounded-xl bg-violet-600/45 hover:bg-violet-600/65 text-xs font-bold text-white cursor-pointer">فريق 1 +5M</button>
-                <button type="button" data-auc-bid="2" class="px-3 py-1.5 rounded-xl bg-sky-600/45 hover:bg-sky-600/65 text-xs font-bold text-white cursor-pointer">فريق 2 +5M</button>
-                <button type="button" id="btn-auc-sell" class="px-3.5 py-1.5 rounded-xl bg-emerald-600/50 hover:bg-emerald-600/70 text-xs font-extrabold text-white cursor-pointer">بيع اللاعب ✓</button>
-                <button type="button" id="btn-auc-skip" class="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-xs text-purple-100 cursor-pointer">تخطّي</button>
+
+            <!-- Football Pitch Formation Box (Left in RTL: 5 cols) -->
+            <div class="lg:col-span-5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-emerald-200">ملعب التشكيلة</span>
+                <div class="flex gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10">
+                  <button type="button" id="btn-pitch-t1" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white cursor-pointer">تشكيلتي</button>
+                  <button type="button" id="btn-pitch-t2" class="px-3 py-1 rounded-lg text-[11px] font-bold text-purple-200/75 hover:text-white cursor-pointer">تشكيلة AI</button>
+                </div>
+              </div>
+              <div id="auc-pitch" class="relative w-full aspect-[3/4] rounded-3xl overflow-hidden border-2 border-emerald-400/40 shadow-[0_0_35px_rgba(16,185,129,0.22)] bg-gradient-to-b from-[#0b4a2b] via-[#0e5a34] to-[#0a3e24]">
+                <!-- Pitch Markings -->
+                <div class="absolute inset-3 border-2 border-white/25 rounded-2xl pointer-events-none"></div>
+                <div class="absolute inset-x-3 top-1/2 h-0.5 bg-white/25 pointer-events-none"></div>
+                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border-2 border-white/25 pointer-events-none"></div>
+                <div class="absolute left-1/2 top-3 -translate-x-1/2 w-32 h-14 border-2 border-t-0 border-white/25 rounded-b-xl pointer-events-none"></div>
+                <div class="absolute left-1/2 bottom-3 -translate-x-1/2 w-32 h-14 border-2 border-b-0 border-white/25 rounded-t-xl pointer-events-none"></div>
+                <div id="auc-pitch-slots" class="relative w-full h-full z-10"></div>
               </div>
             </div>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="p-4 rounded-2xl bg-violet-500/10 border border-violet-400/25 space-y-2">
-              <div class="flex items-center justify-between text-xs font-extrabold">
-                <span class="text-violet-200">فريق 1</span>
-                <span id="auc-t1-meta" class="text-purple-100">$120M · 0/5</span>
-              </div>
-              <div id="auc-t1-list" class="space-y-1 text-xs text-white/90 min-h-[60px]"></div>
-            </div>
-            <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/25 space-y-2">
-              <div class="flex items-center justify-between text-xs font-extrabold">
-                <span class="text-sky-200">فريق 2</span>
-                <span id="auc-t2-meta" class="text-purple-100">$120M · 0/5</span>
-              </div>
-              <div id="auc-t2-list" class="space-y-1 text-xs text-white/90 min-h-[60px]"></div>
-            </div>
-          </div>
-
-          <div class="flex justify-center">
-            <button type="button" id="btn-auc-judge" class="hidden px-6 py-2.5 rounded-2xl bg-amber-500/30 hover:bg-amber-500/45 border border-amber-400/45 text-sm font-extrabold text-amber-100 cursor-pointer">حكم النتيجة وإعلان الفائز (AI) 🏆</button>
-          </div>
-          <div id="auc-result-box" class="hidden p-5 rounded-3xl bg-white/[0.05] border border-amber-400/35 text-center space-y-2"></div>
         </div>
 
         <!-- 3) SNAKES & LADDERS (DARK PURPLE THEME + DRAWN SVG SNAKES/LADDERS + PURPLE DICE + 1-4 / AI / ONLINE) -->
@@ -4450,111 +4494,292 @@
     $('chess-time')?.addEventListener('change', () => { if (!chessState.onlineGameId) initChess(); });
     $('chess-color')?.addEventListener('change', () => { if (!chessState.onlineGameId) initChess(); });
 
-    // --- E) FOOTBALL AUCTION DRAFT (5v5 OR 11v11 + AI WINNER JUDGE) ---
-    const FOOTBALL_POOL = [
-      { name:'ليونيل ميسي', pos:'هجوم', ovr:95, base:25 }, { name:'كريستيانو رونالدو', pos:'هجوم', ovr:94, base:24 },
-      { name:'كيليان مبابي', pos:'هجوم', ovr:93, base:22 }, { name:'إيرلينغ هالاند', pos:'هجوم', ovr:92, base:20 },
-      { name:'فينيسيوس جونيور', pos:'هجوم', ovr:91, base:18 }, { name:'محمد صلاح', pos:'هجوم', ovr:90, base:18 },
-      { name:'لامين يامال', pos:'هجوم', ovr:88, base:15 }, { name:'كريم بنزيما', pos:'هجوم', ovr:90, base:16 },
-      { name:'هاري كين', pos:'هجوم', ovr:90, base:16 }, { name:'تييري هنري', pos:'هجوم', ovr:92, base:20 },
-      { name:'زين الدين زيدان', pos:'وسط', ovr:95, base:24 }, { name:'كيفين دي بروين', pos:'وسط', ovr:92, base:20 },
-      { name:'لوكا مودريتش', pos:'وسط', ovr:91, base:18 }, { name:'جود بيلينغهام', pos:'وسط', ovr:90, base:17 },
-      { name:'توني كروس', pos:'وسط', ovr:90, base:16 }, { name:'رودري', pos:'وسط', ovr:91, base:18 },
-      { name:'بيدري', pos:'وسط', ovr:88, base:14 }, { name:'نغولو كانتي', pos:'وسط', ovr:89, base:15 },
-      { name:'رونالدينيو', pos:'وسط', ovr:93, base:22 }, { name:'أندريا بيرلو', pos:'وسط', ovr:90, base:16 },
-      { name:'باولو مالديني', pos:'دفاع', ovr:94, base:20 }, { name:'سيرخيو راموس', pos:'دفاع', ovr:92, base:18 },
-      { name:'فيرجيل فان دايك', pos:'دفاع', ovr:91, base:17 }, { name:'أشرف حكيمي', pos:'دفاع', ovr:88, base:14 },
-      { name:'روبرتو كارلوس', pos:'دفاع', ovr:91, base:17 }, { name:'مارسيلو', pos:'دفاع', ovr:89, base:14 },
-      { name:'تيبو كورتوا', pos:'حارس', ovr:91, base:15 }, { name:'جانلويجي بوفون', pos:'حارس', ovr:93, base:18 },
-      { name:'مانويل نوير', pos:'حارس', ovr:92, base:16 }, { name:'إيكر كاسياس', pos:'حارس', ovr:91, base:15 }
-    ];
-    const aucState = { started: false, size: 5, budget: [120, 120], teams: [[], []], deck: [], cur: null, bid: 0, owner: 0 };
-    function renderAuctionTeams() {
+    // --- E) FOOTBALL AUCTION DRAFT (150+ PLAYERS, EXACT POSITIONS, PITCH FORMATION, VS AI, CUSTOM BID, RANDOM FALLBACK) ---
+    const PLAYERS_DB = {
+      GK: [
+        ['جانلويجي بوفون',95,18],['مانويل نوير',94,16],['إيكر كاسياس',93,15],['تيبو كورتوا',92,14],
+        ['أليسون بيكر',91,13],['إيدرسون',90,12],['يان أوبلاك',91,13],['تير شتيغن',89,11],
+        ['دوناروما',89,11],['هوغو لوريس',88,10],['دافيد دي خيا',88,10],['أوليفر كان',94,16],
+        ['فان دير سار',92,14],['بيتر تشيك',91,13],['ديدا',89,11],['كيلور نافاس',88,10],
+        ['إيميليانو مارتينيز',88,10],['مايك مانيان',87,9],['يان سومر',86,8],['تشيزني',85,7],
+        ['ديفيد رايا',85,7],['مامارداشفيلي',84,6]
+      ],
+      RB: [
+        ['كافو',94,16],['داني ألفيس',92,14],['فيليب لام',93,15],['أشرف حكيمي',89,12],
+        ['ألكسندر أرنولد',89,12],['داني كارفاخال',89,12],['كايل ووكر',87,10],['خافيير زانيتي',92,14],
+        ['جوشوا كيميش',88,11],['ريس جيمس',85,8],['كيران تريبيير',84,7],['جيريمي فريمبونغ',85,8],
+        ['جواو كانسيلو',86,9],['جول كوندي',86,9],['بنجامين بافارد',84,7],['وان بيساكا',82,6],
+        ['ديوغو دالوت',83,6],['بن وايت',84,7],['مازراوي',83,6],['ليليان تورام',91,13]
+      ],
+      LB: [
+        ['روبرتو كارلوس',94,16],['باولو مالديني',95,18],['مارسيلو',91,13],['جوردي ألبا',88,10],
+        ['ألفونسو ديفيز',87,10],['تيو هيرنانديز',88,11],['روبرتسون',87,10],['أشلي كول',90,12],
+        ['باتريس إيفرا',87,10],['فيرلاند ميندي',85,8],['ديماركو',86,9],['غريمالدو',87,10],
+        ['كوكوريلا',84,7],['نونو مينديز',85,8],['بالدي',83,6],['ليزارازو',89,11],
+        ['إريك أبيدال',86,9],['لويس فيليبي',84,7],['لوك شو',83,6],['كابديفيلا',85,8]
+      ],
+      CB: [
+        ['سيرخيو راموس',93,16],['فيرجيل فان دايك',92,15],['بيكنباور',95,18],['نيستا',93,15],
+        ['كانافارو',92,14],['فيرديناند',91,13],['نيمانيا فيديتش',90,12],['جون تيري',90,12],
+        ['تياغو سيلفا',89,11],['روبن دياز',89,11],['ويليام ساليبا',88,11],['أنطونيو روديغر',88,11],
+        ['إيدر ميليتاو',86,9],['أراوخو',86,9],['باستوني',87,10],['ماركينيوس',86,9],
+        ['جون ستونز',86,9],['كيليني',89,11],['بونوتشي',87,10],['بيبي',88,10],
+        ['غودين',87,9],['جيرارد بيكيه',88,10],['كومباني',88,10],['بويول',92,14],
+        ['دافيد ألابا',86,8],['غابرييل ماغالهايس',86,9],['أوباميكانو',84,7],['فاراني',86,8]
+      ],
+      MID: [
+        ['زين الدين زيدان',96,22],['أندريس إنييستا',94,19],['تشافي هيرنانديز',94,19],['لوكا مودريتش',93,17],
+        ['توني كروس',91,15],['كيفين دي بروين',92,17],['أندريا بيرلو',92,16],['بوسكيتس',90,14],
+        ['نغولو كانتي',90,14],['رودري',92,17],['جود بيلينغهام',91,16],['بيدري',89,13],
+        ['غافي',85,9],['فالفيردي',89,14],['كاسيميرو',88,12],['فرانك لامبارد',91,15],
+        ['ستيفن جيرارد',91,15],['بول سكولز',90,14],['باتريك فييرا',91,15],['سيدورف',90,13],
+        ['شنايدر',89,12],['مسعود أوزيل',89,12],['برناردو سيلفا',89,13],['برونو فيرنانديز',88,12],
+        ['ديكلان رايس',88,12],['كامافينغا',85,9],['تشواميني',85,9],['جمال موسيالا',88,13],
+        ['فلوريان فيرتز',88,13],['مارتن أوديغارد',88,12],['رايكارد',91,15],['خولييت',93,18]
+      ],
+      RW: [
+        ['ليونيل ميسي',96,24],['محمد صلاح',91,17],['لامين يامال',89,15],['بوكايو ساكا',88,13],
+        ['آريين روبن',90,15],['لويس فيغو',91,16],['غاريث بيل',89,14],['أنخيل دي ماريا',88,12],
+        ['رياض محرز',87,11],['غارنيتشا',92,17],['بيكهام',89,14],['رودريغو',86,10],
+        ['كول بالمر',87,12],['رافينيا',87,12],['ديمبيلي',85,9],['فودين',88,13],
+        ['خيسوس نافاس',83,7],['سيرجي غنابري',84,8],['جارود بوين',84,8],['كوبر',82,6]
+      ],
+      LW: [
+        ['كريستيانو رونالدو',96,24],['رونالدينيو',95,21],['نيمار جونيور',93,18],['فينيسيوس جونيور',92,18],
+        ['فرانك ريبيري',90,14],['إيدن هازارد',90,14],['كفاراتسخيليا',87,11],['رافاييل لياو',87,11],
+        ['هيونغ مين سون',88,12],['تييري هنري',93,19],['ساديو ماني',88,12],['كومبان',84,7],
+        ['أليكسيس سانشيز',86,10],['غريليش',84,8],['كودي غاكبو',84,8],['نيكو ويليامز',86,11],
+        ['ستويشكوف',90,14],['نيدفيد',91,15],['راشفورد',84,8],['دوجلاس كوستا',83,7]
+      ],
+      ST: [
+        ['رونالدو نازاريو',96,24],['كيليان مبابي',94,21],['إيرلينغ هالاند',93,19],['كريم بنزيما',92,18],
+        ['روبرت ليفاندوفسكي',92,17],['هاري كين',91,16],['لويس سواريز',92,17],['زلاتان إبراهيموفيتش',91,16],
+        ['سيرخيو أغويرو',90,15],['ديدييه دروغبا',91,16],['صامويل إيتو',91,16],['شيفتشينكو',91,16],
+        ['فان باستن',93,19],['بيليه',96,24],['مارادونا',96,24],['لاوتارو مارتينيز',89,14],
+        ['فيكتور أوسيمين',88,13],['ألكسندر إيزاك',86,11],['دافيد فيا',90,14],['فرناندو توريس',89,13],
+        ['أنطوان غريزمان',89,13],['راؤول غونزاليس',91,15]
+      ]
+    };
+
+    const FORMATIONS = {
+      5: [
+        { pos:'GK',  label:'حارس',    x:50, y:88 },
+        { pos:'CB',  label:'مدافع',   x:50, y:67 },
+        { pos:'MID', label:'وسط أيسر',x:24, y:44 },
+        { pos:'MID', label:'وسط أيمن',x:76, y:44 },
+        { pos:'ST',  label:'مهاجم',   x:50, y:20 }
+      ],
+      11: [
+        { pos:'GK',  label:'حارس',     x:50, y:90 },
+        { pos:'RB',  label:'ظهير أيمن',x:84, y:72 },
+        { pos:'CB',  label:'قلب دفاع', x:62, y:76 },
+        { pos:'CB',  label:'قلب دفاع', x:38, y:76 },
+        { pos:'LB',  label:'ظهير أيسر',x:16, y:72 },
+        { pos:'MID', label:'وسط',      x:75, y:48 },
+        { pos:'MID', label:'ارتكاز',   x:50, y:53 },
+        { pos:'MID', label:'صانع لعب', x:25, y:48 },
+        { pos:'RW',  label:'جناح أيمن',x:80, y:23 },
+        { pos:'ST',  label:'مهاجم',    x:50, y:16 },
+        { pos:'LW',  label:'جناح أيسر',x:20, y:23 }
+      ]
+    };
+
+    const aucState = {
+      started: false, size: 5, pitchView: 1,
+      budget: [100, 100], teams: [[], []],
+      slotIdx: 0, usedNames: new Set(),
+      curPlayer: null, curBid: 0, curOwner: 0, maxAiBid: 0
+    };
+
+    function pickRandomPlayer(pos, excludeSet, maxPrice = 999) {
+      const list = (PLAYERS_DB[pos] || PLAYERS_DB.MID).filter(p => !excludeSet.has(p[0]) && p[2] <= maxPrice);
+      const fallback = (PLAYERS_DB[pos] || PLAYERS_DB.MID).filter(p => !excludeSet.has(p[0]));
+      const src = list.length ? list : (fallback.length ? fallback : PLAYERS_DB[pos]);
+      const pick = src[Math.floor(Math.random() * src.length)];
+      return { name: pick[0], pos, ovr: pick[1], base: pick[2] };
+    }
+
+    function renderAuctionPitch() {
+      const slots = FORMATIONS[aucState.size] || FORMATIONS[5];
+      const team = aucState.teams[aucState.pitchView - 1] || [];
+      const box = $('auc-pitch-slots');
+      if (!box) return;
+      box.innerHTML = slots.map((sl, i) => {
+        const pl = team[i];
+        const isCurrent = aucState.started && i === aucState.slotIdx;
+        return `<div style="left:${sl.x}%; top:${sl.y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center w-20">
+          <div class="w-9 h-9 rounded-full border-2 flex items-center justify-center text-[10px] font-extrabold shadow-lg ${pl ? (aucState.pitchView === 1 ? 'bg-violet-600 border-violet-200 text-white' : 'bg-sky-600 border-sky-200 text-white') : (isCurrent ? 'bg-amber-400/90 border-white text-black animate-pulse' : 'bg-black/45 border-white/35 text-white/75')}">
+            ${pl ? pl.ovr : sl.pos}
+          </div>
+          <span class="mt-0.5 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-bold text-white leading-tight truncate max-w-[78px]">${pl ? escapeHtml(pl.name.split(' ').slice(-1)[0]) : sl.label}</span>
+        </div>`;
+      }).join('');
+
       $('auc-t1-meta').textContent = `$${aucState.budget[0]}M · ${aucState.teams[0].length}/${aucState.size}`;
       $('auc-t2-meta').textContent = `$${aucState.budget[1]}M · ${aucState.teams[1].length}/${aucState.size}`;
-      $('auc-t1-list').innerHTML = aucState.teams[0].map(p => `<div class="flex justify-between"><span>${p.name} (${p.pos})</span><span class="text-violet-200 font-bold">${p.ovr} · $${p.paid}M</span></div>`).join('') || '<span class="text-purple-200/45">لا يوجد لاعبين بعد</span>';
-      $('auc-t2-list').innerHTML = aucState.teams[1].map(p => `<div class="flex justify-between"><span>${p.name} (${p.pos})</span><span class="text-sky-200 font-bold">${p.ovr} · $${p.paid}M</span></div>`).join('') || '<span class="text-purple-200/45">لا يوجد لاعبين بعد</span>';
-      const readyJudge = aucState.teams[0].length > 0 && aucState.teams[1].length > 0;
-      $('btn-auc-judge').classList.toggle('hidden', !readyJudge);
+      const done = aucState.started && aucState.teams[0].length >= aucState.size && aucState.teams[1].length >= aucState.size;
+      $('btn-auc-judge').classList.toggle('hidden', !done);
     }
-    function nextAuctionPlayer() {
-      if ((aucState.teams[0].length >= aucState.size && aucState.teams[1].length >= aucState.size) || !aucState.deck.length) {
-        aucState.cur = null;
+
+    function startAuctionRound() {
+      const slots = FORMATIONS[aucState.size];
+      if (aucState.slotIdx >= slots.length) {
+        aucState.curPlayer = null;
         $('auc-current-card').classList.add('hidden');
-        $('auc-status').textContent = 'اكتمل المزاد! اضغط "حكم النتيجة" لإعلان الفائز';
-        renderAuctionTeams();
+        $('auc-status').textContent = 'اكتملت التشكيلتان! اضغط "حكم النتيجة" 🏆';
+        renderAuctionPitch();
         return;
       }
-      aucState.cur = aucState.deck.shift();
-      aucState.bid = aucState.cur.base;
-      aucState.owner = 0;
-      $('auc-player-pos').textContent = aucState.cur.pos;
-      $('auc-player-name').textContent = aucState.cur.name;
-      $('auc-player-ovr').textContent = aucState.cur.ovr;
-      $('auc-player-base').textContent = `$${aucState.cur.base}M`;
-      $('auc-high-bid').textContent = `$${aucState.bid}M`;
-      $('auc-high-owner').textContent = '';
+      const slot = slots[aucState.slotIdx];
+      const pl = pickRandomPlayer(slot.pos, aucState.usedNames);
+      aucState.usedNames.add(pl.name);
+      aucState.curPlayer = { ...pl, label: slot.label };
+      aucState.curBid = pl.base;
+      aucState.curOwner = 0;
+
+      const slotsLeft = Math.max(1, slots.length - aucState.slotIdx);
+      const aiSafeMax = Math.max(pl.base, aucState.budget[1] - (slotsLeft - 1) * 5);
+      aucState.maxAiBid = Math.min(aiSafeMax, Math.round(pl.base + (pl.ovr - 82) * 1.4 + Math.random() * 8));
+
+      $('auc-slot-label').textContent = `جولة ${aucState.slotIdx + 1}/${slots.length}`;
+      $('auc-player-pos').textContent = slot.label;
+      $('auc-player-name').textContent = pl.name;
+      $('auc-player-ovr').textContent = pl.ovr;
+      $('auc-player-base').textContent = `$${pl.base}M`;
+      $('auc-high-bid').textContent = `$${aucState.curBid}M`;
+      $('auc-high-owner').textContent = 'لا يوجد مزايدة بعد';
+      $('auc-custom-bid').value = pl.base + 5;
+      $('auc-log').textContent = `دورك الآن! اكتب السعر أو اضغط +5 / +10 / +20 / +30، أو انسحب.`;
       $('auc-current-card').classList.remove('hidden');
-      $('auc-status').textContent = `متبقي ${aucState.deck.length} لاعب في المزاد`;
-      renderAuctionTeams();
+      $('auc-status').textContent = `المزاد على: ${slot.label}`;
+      renderAuctionPitch();
     }
+
+    function placeUserBid(amount) {
+      if (!aucState.curPlayer) return;
+      const slotsLeft = Math.max(1, aucState.size - aucState.slotIdx);
+      const userSafeMax = aucState.budget[0] - (slotsLeft - 1) * 5;
+      const bid = Math.round(Number(amount));
+      if (!bid || bid < aucState.curPlayer.base) return showToast(`أقل مزايدة هي $${aucState.curPlayer.base}M`, 'error');
+      if (aucState.curOwner !== 0 && bid <= aucState.curBid) return showToast(`لازم تزيد فوق $${aucState.curBid}M`, 'error');
+      if (bid > userSafeMax) return showToast(`ميزانيتك ما بتكفي! الحد الأقصى الآمن $${Math.max(0, userSafeMax)}M`, 'error');
+
+      aucState.curBid = bid;
+      aucState.curOwner = 1;
+      $('auc-high-bid').textContent = `$${bid}M`;
+      $('auc-high-owner').textContent = 'أنت';
+
+      // AI counter-bid check
+      if (bid < aucState.maxAiBid && aucState.maxAiBid >= bid + 2) {
+        const aiRaise = Math.min(aucState.maxAiBid, bid + (Math.random() < 0.5 ? 5 : 2));
+        if (aiRaise > bid) {
+          aucState.curBid = aiRaise;
+          aucState.curOwner = 2;
+          $('auc-high-bid').textContent = `$${aiRaise}M`;
+          $('auc-high-owner').textContent = 'AI';
+          $('auc-custom-bid').value = aiRaise + 5;
+          $('auc-log').textContent = `🤖 AI ردّ عليك وزاد إلى $${aiRaise}M! بتزيد ولا بتنسحب؟`;
+          return;
+        }
+      }
+      $('auc-log').textContent = `🔥 AI توقّف! اضغط "تثبيت / بيع ✓" لتأخذ ${aucState.curPlayer.name} بـ $${bid}M.`;
+    }
+
+    function finalizeAuctionSlot(winnerTeam) {
+      const slot = FORMATIONS[aucState.size][aucState.slotIdx];
+      const pl = aucState.curPlayer;
+      const slotsLeft = Math.max(1, aucState.size - aucState.slotIdx);
+
+      if (winnerTeam === 1) {
+        aucState.budget[0] -= aucState.curBid;
+        aucState.teams[0].push({ ...pl, paid: aucState.curBid });
+        // AI receives random player for this same slot
+        const aiMaxRand = Math.max(5, aucState.budget[1] - (slotsLeft - 1) * 5);
+        const aiRand = pickRandomPlayer(slot.pos, aucState.usedNames, aiMaxRand);
+        const aiCost = Math.min(aiMaxRand, Math.max(4, aiRand.base - 2));
+        aucState.usedNames.add(aiRand.name);
+        aucState.budget[1] -= aiCost;
+        aucState.teams[1].push({ ...aiRand, label: slot.label, paid: aiCost });
+        showToast(`مبروك! اشتريت ${pl.name} ($${aucState.curBid}M) وAI أخذ ${aiRand.name}`, 'success');
+      } else {
+        const aiPaid = aucState.curOwner === 2 ? aucState.curBid : Math.min(aucState.budget[1], pl.base);
+        aucState.budget[1] = Math.max(0, aucState.budget[1] - aiPaid);
+        aucState.teams[1].push({ ...pl, paid: aiPaid });
+        // User receives random fallback player for this slot
+        const userMaxRand = Math.max(5, aucState.budget[0] - (slotsLeft - 1) * 5);
+        const userRand = pickRandomPlayer(slot.pos, aucState.usedNames, userMaxRand);
+        const uCost = Math.min(userMaxRand, Math.max(4, userRand.base - 2));
+        aucState.usedNames.add(userRand.name);
+        aucState.budget[0] = Math.max(0, aucState.budget[0] - uCost);
+        aucState.teams[0].push({ ...userRand, label: slot.label, paid: uCost });
+        showToast(`AI أخذ ${pl.name} — وأنت أخذت عشوائي: ${userRand.name} ($${uCost}M)`, 'info');
+      }
+
+      aucState.slotIdx++;
+      startAuctionRound();
+    }
+
     $('btn-auc-start')?.addEventListener('click', () => {
       aucState.started = true;
-      aucState.size = Number($('auc-size').value || 5);
-      const startBud = aucState.size === 5 ? 120 : 280;
+      aucState.size = Number($('auc-size')?.value || 5);
+      const startBud = aucState.size === 5 ? 100 : 200;
       aucState.budget = [startBud, startBud];
       aucState.teams = [[], []];
-      aucState.deck = [...FOOTBALL_POOL].sort(() => Math.random() - 0.5);
+      aucState.slotIdx = 0;
+      aucState.usedNames = new Set();
+      aucState.pitchView = 1;
       $('auc-result-box').classList.add('hidden');
-      nextAuctionPlayer();
+      startAuctionRound();
     });
-    document.querySelectorAll('[data-auc-bid]').forEach(btn => btn.addEventListener('click', () => {
-      if (!aucState.cur) return;
-      const t = Number(btn.dataset.aucBid) - 1;
-      if (aucState.teams[t].length >= aucState.size) return showToast(`فريق ${t + 1} أكمل تشكيلته!`, 'error');
-      const nextBid = aucState.owner === 0 ? aucState.cur.base : aucState.bid + 5;
-      if (nextBid > aucState.budget[t]) return showToast(`ميزانية فريق ${t + 1} لا تكفي!`, 'error');
-      aucState.bid = nextBid;
-      aucState.owner = t + 1;
-      $('auc-high-bid').textContent = `$${aucState.bid}M`;
-      $('auc-high-owner').textContent = `(فريق ${aucState.owner})`;
+    document.querySelectorAll('[data-auc-inc]').forEach(btn => btn.addEventListener('click', () => {
+      const inc = Number(btn.dataset.aucInc);
+      const base = aucState.curOwner === 0 ? aucState.curPlayer.base : aucState.curBid;
+      placeUserBid(base + inc);
     }));
-    $('btn-auc-sell')?.addEventListener('click', () => {
-      if (!aucState.cur || !aucState.owner) return showToast('زايد فريق 1 أو فريق 2 أولاً', 'error');
-      const t = aucState.owner - 1;
-      aucState.budget[t] -= aucState.bid;
-      aucState.teams[t].push({ ...aucState.cur, paid: aucState.bid });
-      showToast(`تم بيع ${aucState.cur.name} لفريق ${aucState.owner} بـ $${aucState.bid}M`, 'success');
-      nextAuctionPlayer();
+    $('btn-auc-custom-bid')?.addEventListener('click', () => placeUserBid($('auc-custom-bid').value));
+    $('btn-auc-lock')?.addEventListener('click', () => {
+      if (!aucState.curPlayer) return;
+      if (aucState.curOwner === 1) finalizeAuctionSlot(1);
+      else if (aucState.curOwner === 2) finalizeAuctionSlot(2);
+      else showToast('زايد أولاً أو اضغط انسحاب', 'error');
     });
-    $('btn-auc-skip')?.addEventListener('click', nextAuctionPlayer);
+    $('btn-auc-pass')?.addEventListener('click', () => {
+      if (!aucState.curPlayer) return;
+      finalizeAuctionSlot(2);
+    });
+    $('btn-pitch-t1')?.addEventListener('click', () => {
+      aucState.pitchView = 1;
+      $('btn-pitch-t1').className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white cursor-pointer';
+      $('btn-pitch-t2').className = 'px-3 py-1 rounded-lg text-[11px] font-bold text-purple-200/75 hover:text-white cursor-pointer';
+      renderAuctionPitch();
+    });
+    $('btn-pitch-t2')?.addEventListener('click', () => {
+      aucState.pitchView = 2;
+      $('btn-pitch-t2').className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white cursor-pointer';
+      $('btn-pitch-t1').className = 'px-3 py-1 rounded-lg text-[11px] font-bold text-purple-200/75 hover:text-white cursor-pointer';
+      renderAuctionPitch();
+    });
     $('btn-auc-judge')?.addEventListener('click', () => {
-      const calcPower = team => {
-        if (!team.length) return 0;
-        const avg = team.reduce((s, p) => s + p.ovr, 0) / team.length;
-        const hasGk = team.some(p => p.pos === 'حارس') ? 2.2 : 0;
-        const hasDef = team.some(p => p.pos === 'دفاع') ? 1.5 : 0;
-        const hasMid = team.some(p => p.pos === 'وسط') ? 1.5 : 0;
-        const hasFw = team.some(p => p.pos === 'هجوم') ? 1.5 : 0;
-        return avg + hasGk + hasDef + hasMid + hasFw + (team.length * 1.2) + Math.random() * 2.5;
-      };
-      const p1 = calcPower(aucState.teams[0]);
-      const p2 = calcPower(aucState.teams[1]);
-      let g1 = Math.max(0, Math.round((p1 - 80) / 5) + Math.floor(Math.random() * 2));
-      let g2 = Math.max(0, Math.round((p2 - 80) / 5) + Math.floor(Math.random() * 2));
-      if (p1 > p2 + 1.5 && g1 <= g2) g1 = g2 + 1;
-      if (p2 > p1 + 1.5 && g2 <= g1) g2 = g1 + 1;
-      const winner = g1 > g2 ? '🏆 الفائز: فريق 1' : (g2 > g1 ? '🏆 الفائز: فريق 2' : '🤝 تعادل مثير!');
-      const mvpPool = (g1 >= g2 ? aucState.teams[0] : aucState.teams[1]);
-      const mvp = [...mvpPool].sort((a, b) => b.ovr - a.ovr)[0];
+      const avg = team => team.reduce((s, p) => s + p.ovr, 0) / Math.max(1, team.length);
+      const a1 = avg(aucState.teams[0]), a2 = avg(aucState.teams[1]);
+      const p1 = a1 + Math.random() * 2.2, p2 = a2 + Math.random() * 2.2;
+      let g1 = Math.max(0, Math.round((p1 - 83) / 2.2));
+      let g2 = Math.max(0, Math.round((p2 - 83) / 2.2));
+      if (a1 > a2 + 0.8 && g1 <= g2) g1 = g2 + 1;
+      if (a2 > a1 + 0.8 && g2 <= g1) g2 = g1 + 1;
+      const winner = g1 > g2 ? '🏆 مبروك! أنت الفائز على AI' : (g2 > g1 ? '🤖 فاز فريق AI!' : '🤝 تعادل مثير!');
+      const mvpPool = g1 >= g2 ? aucState.teams[0] : aucState.teams[1];
+      const mvp = [...mvpPool].sort((x, y) => y.ovr - x.ovr)[0];
       const box = $('auc-result-box');
-      box.innerHTML = `<p class="text-xs text-amber-200 font-bold">نتيجة المباراة (تحليل التشكيلة والتناغم)</p>
-        <p class="text-3xl font-extrabold text-white" dir="ltr">${g1} - ${g2}</p>
+      box.innerHTML = `<p class="text-xs text-amber-200 font-bold">متوسط فريقك: ${a1.toFixed(1)} · متوسط AI: ${a2.toFixed(1)}</p>
+        <p class="text-4xl font-extrabold text-white" dir="ltr">${g1} - ${g2}</p>
         <p class="text-lg font-extrabold text-emerald-300">${winner}</p>
-        ${mvp ? `<p class="text-xs text-purple-100">نجم المباراة (MVP): <strong>${mvp.name}</strong> (${mvp.ovr})</p>` : ''}`;
+        ${mvp ? `<p class="text-xs text-purple-100">نجم المباراة (MVP): <strong>${escapeHtml(mvp.name)}</strong> (${mvp.ovr})</p>` : ''}`;
       box.classList.remove('hidden');
     });
 
+    // Helper compat for hub launcher
+    function renderAuctionTeams() { renderAuctionPitch(); }
 
     // Boot
     initFirebase();
