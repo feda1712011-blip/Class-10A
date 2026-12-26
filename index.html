@@ -464,7 +464,7 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
               <input id="ai-file-input" type="file" class="hidden" accept="image/*,.pdf" />
             </label>
-            <input id="ai-input" type="text" placeholder="اسأل في العربي، أو أرفق ملف/صورة ليحلّها، أو اطلب ملخص جاهز كـ PDF..." class="dark-input flex-1 rounded-xl px-4 py-2.5 text-sm" />
+            <input id="ai-input" type="text" placeholder="اسأل في العربي، أرفق ملف، أو اكتب #كود ملفك من ملخصاتي (مثل #1324)..." class="dark-input flex-1 rounded-xl px-4 py-2.5 text-sm" />
             <button type="submit" id="btn-send-ai" class="pill-white px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer shrink-0">إرسال</button>
           </form>
         </div>
@@ -603,6 +603,51 @@
 
     // Cloudinary (1 GB مجاني بدون بطاقة)
     const CLOUDINARY_CLOUD_NAME = "s6bm4moh";
+    const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/AKfycby-AnPt4W0PPrg8k09jw79fCeqqIQGWrtEehgZXHt0YT_YAUey3mqlzDJ3zvvEcvzHhAQ/exec";
+    let vaultItemsCache = [];
+    function generateVaultCode() {
+      const used = new Set(vaultItemsCache.map(v => String(v.shortId || '')));
+      for (let i = 0; i < 40; i++) {
+        const c = String(1000 + Math.floor(Math.random() * 9000));
+        if (!used.has(c)) return c;
+      }
+      return String(Date.now()).slice(-5);
+    }
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+        r.onerror = () => reject(new Error('تعذّر قراءة الملف'));
+        r.readAsDataURL(file);
+      });
+    }
+    async function uploadToGoogleDrive(file, customName) {
+      if (file.size > 12 * 1024 * 1024) throw new Error('الحد الأقصى للرفع المباشر هو 12 MB');
+      const base64 = await fileToBase64(file);
+      const res = await fetch(DRIVE_BRIDGE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'upload',
+          name: customName || file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64
+        })
+      });
+      const data = await res.json();
+      if (!data?.ok) throw new Error(data?.error || 'فشل الرفع إلى Google Drive');
+      return data;
+    }
+    async function deleteFromGoogleDrive(fileId) {
+      if (!fileId) return;
+      try {
+        await fetch(DRIVE_BRIDGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', fileId })
+        });
+      } catch {}
+    }
     const CLOUDINARY_UPLOAD_PRESET = "class10a_upload";
 
     const JITSI_ROOM_NAME = "Saffana-Class-10A-Jordan";
@@ -1494,18 +1539,26 @@
       const note = $('vault-note').value.trim();
       const f = $('vault-file').files[0];
       if (!title || !f) return;
-      const btn = $('btn-upload-vault'); btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+      const btn = $('btn-upload-vault'); btn.disabled = true; btn.textContent = 'جاري الرفع إلى Drive...';
       try {
-        const asset = await uploadFileAsset(f, f.name);
+        const uploaded = await uploadToGoogleDrive(f, f.name);
+        const shortId = generateVaultCode();
         await db.collection('privateFiles').add({
           ownerId: currentUser.uid,
+          shortId,
+          storage: 'gdrive',
+          driveFileId: uploaded.fileId,
           title, note,
-          fileUrl: asset.url, fileName: asset.name, fileSize: asset.size, fileType: asset.type,
+          fileUrl: uploaded.viewUrl,
+          downloadUrl: uploaded.downloadUrl,
+          fileName: uploaded.name || f.name,
+          fileSize: uploaded.size || f.size,
+          fileType: uploaded.mimeType || f.type,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         $('vault-form').reset();
-        $('vault-file-label').textContent = 'اختر ملف للحفظ الخاص';
-        showToast('تم حفظ الملف في مساحتك السحابية الخاصة', 'success');
+        $('vault-file-label').textContent = 'اختر ملف للحفظ في Google Drive';
+        showToast(`تم الحفظ في Drive برقم #${shortId}`, 'success');
       } catch (err) { showToast(err.message || 'فشل الحفظ', 'error'); }
       finally { btn.disabled = false; btn.textContent = 'حفظ في ملخصاتي السحابية'; }
     });
@@ -1516,29 +1569,48 @@
         .onSnapshot(snap => {
           const grid = $('vault-grid');
           if (snap.empty) {
+            vaultItemsCache = [];
             grid.innerHTML = '<p class="col-span-full text-center text-xs text-purple-200/45 py-10">لا توجد ملفات محفوظة في مساحتك الخاصة بعد.</p>';
             return;
           }
           const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => getMsgCreatedMs(b) - getMsgCreatedMs(a));
-          grid.innerHTML = items.map(v => `
+          vaultItemsCache = items;
+          grid.innerHTML = items.map(v => {
+            const code = v.shortId || v.id.slice(0, 4).toUpperCase();
+            return `
             <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-400/25">خاص بك</span>
-                  <span class="text-[10px] text-purple-200/50">${formatSize(v.fileSize)}</span>
+                  <button type="button" data-copycode="${escapeHtml(code)}" title="اضغط لنسخ كود الملف لاستخدامه في AI" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold font-mono bg-violet-500/20 hover:bg-violet-500/35 text-violet-200 border border-violet-400/35 cursor-pointer">#${escapeHtml(code)}</button>
+                  <span class="text-[10px] text-purple-200/50">${v.storage === 'gdrive' ? 'Drive · ' : ''}${formatSize(v.fileSize)}</span>
                 </div>
                 <h4 class="text-sm font-extrabold text-white">${escapeHtml(v.title)}</h4>
                 ${v.note ? `<p class="text-[11px] text-purple-200/65 mt-1">${escapeHtml(v.note)}</p>` : ''}
               </div>
-              <div class="flex items-center gap-2 pt-2 border-t border-white/[0.06]">
-                <a href="${escapeHtml(v.fileUrl)}" target="_blank" rel="noopener" download="${escapeHtml(v.fileName || v.title)}" class="flex-1 text-center py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 text-xs font-bold text-white border border-violet-400/35">فتح وتحميل</a>
-                <button type="button" data-delvault="${v.id}" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-200 border border-rose-400/25 cursor-pointer">حذف</button>
+              <div class="flex items-center gap-1.5 pt-2 border-t border-white/[0.06]">
+                <a href="${escapeHtml(v.fileUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-bold text-white border border-white/10">فتح</a>
+                <button type="button" data-askai="${escapeHtml(code)}" class="flex-1 py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 text-[11px] font-bold text-violet-100 border border-violet-400/35 cursor-pointer">اسأل AI</button>
+                <button type="button" data-delvault="${v.id}" data-driveid="${escapeHtml(v.driveFileId || '')}" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-[11px] text-rose-200 border border-rose-400/25 cursor-pointer">حذف</button>
               </div>
-            </div>
-          `).join('');
+            </div>`;
+          }).join('');
+          grid.querySelectorAll('[data-copycode]').forEach(btn => btn.addEventListener('click', () => {
+            const code = '#' + btn.dataset.copycode;
+            navigator.clipboard?.writeText(code).then(() => showToast(`تم نسخ ${code} — الصقه في مساعد AI`, 'success'));
+          }));
+          grid.querySelectorAll('[data-askai]').forEach(btn => btn.addEventListener('click', () => {
+            const code = '#' + btn.dataset.askai;
+            switchTab('ai');
+            const inp = $('ai-input');
+            inp.value = `حل أو لخّص الملف ${code} `;
+            inp.focus();
+          }));
           grid.querySelectorAll('[data-delvault]').forEach(btn => btn.addEventListener('click', async () => {
-            try { await db.collection('privateFiles').doc(btn.dataset.delvault).delete(); }
-            catch { showToast('تعذّر الحذف', 'error'); }
+            try {
+              if (btn.dataset.driveid) await deleteFromGoogleDrive(btn.dataset.driveid);
+              await db.collection('privateFiles').doc(btn.dataset.delvault).delete();
+              showToast('تم حذف الملف', 'success');
+            } catch { showToast('تعذّر الحذف', 'error'); }
           }));
         }, () => {
           $('vault-grid').innerHTML = '<p class="col-span-full text-center text-xs text-amber-200/80 py-10">بانتظار تحديث قواعد الأمان في Firestore لتفعيل ملخصاتي السحابية.</p>';
@@ -1641,10 +1713,13 @@
 
     function formatAiMarkdown(raw) {
       let s = escapeHtml(raw || '');
+      s = s.replace(/^\s*---+\s*$/gm, '<hr class="my-3 border-white/10"/>');
       s = s.replace(/^### (.+)$/gm, '<h4 class="text-sm font-extrabold text-violet-200 mt-3 mb-1">$1</h4>');
       s = s.replace(/^## (.+)$/gm, '<h3 class="text-base font-extrabold text-white mt-3 mb-1">$1</h3>');
       s = s.replace(/^# (.+)$/gm, '<h2 class="text-lg font-extrabold text-white mt-3 mb-1">$1</h2>');
+      s = s.replace(/^&gt;\s?(.+)$/gm, '<blockquote class="pr-3 my-1.5 border-r-2 border-violet-400/70 text-violet-100/95 bg-violet-500/10 py-1 rounded-l-lg">$1</blockquote>');
       s = s.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-extrabold">$1</strong>');
+      s = s.replace(/(?<!\*)\*([^\*\n]+)\*(?!\*)/g, '<em class="text-violet-100/95 not-italic font-semibold">$1</em>');
       s = s.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-black/35 text-violet-200 text-xs">$1</code>');
       s = s.replace(/^[*-] (.+)$/gm, '<li class="mr-4 list-disc">$1</li>');
       s = s.replace(/\n/g, '<br/>');
@@ -1771,6 +1846,23 @@
 
       try {
         const userParts = [{ text: displayPrompt }];
+        // Auto-attach vault files referenced by #ID (e.g. #1324)
+        const normPrompt = displayPrompt.replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+        const refCodes = [...new Set([...normPrompt.matchAll(/#(\d{3,6})/g)].map(m => m[1]))];
+        for (const code of refCodes) {
+          const item = vaultItemsCache.find(v => String(v.shortId || '') === code);
+          if (!item) continue;
+          if (item.storage === 'gdrive' && item.driveFileId) {
+            if (pendingWrap._contentEl) pendingWrap._contentEl.textContent = `جاري جلب الملف #${code} (${item.title}) من Google Drive...`;
+            const drvRes = await fetch(`${DRIVE_BRIDGE_URL}?id=${encodeURIComponent(item.driveFileId)}`);
+            const drvData = await drvRes.json();
+            if (!drvData?.ok) throw new Error(drvData?.error || `تعذّر جلب الملف #${code}`);
+            userParts.push({ text: `[ملف مرفق من سحابة الطالب برمز #${code}: ${item.title}]` });
+            userParts.push({ inlineData: { mimeType: drvData.mimeType || item.fileType || 'application/pdf', data: drvData.base64 } });
+          } else if (item.fileUrl) {
+            userParts.push({ text: `[ملف #${code}: ${item.title} — الرابط: ${item.fileUrl}]` });
+          }
+        }
         if (attached) userParts.push({ inlineData: { mimeType: attached.mimeType, data: attached.base64 } });
         aiHistory.push({ role: 'user', parts: userParts });
 
