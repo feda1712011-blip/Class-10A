@@ -609,6 +609,26 @@
     </div>
   </div>
 
+
+  <!-- ==================== MODAL: IN-SITE MEDIA & FILE PREVIEW ==================== -->
+  <div id="media-preview-modal" class="hidden fixed inset-0 z-[70] bg-black/88 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
+    <div class="glass-card w-full max-w-5xl max-h-[92vh] rounded-3xl overflow-hidden flex flex-col border border-violet-400/25">
+      <div class="px-4 sm:px-5 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0 flex-wrap">
+        <div class="min-w-0 flex items-center gap-2">
+          <span id="preview-kind-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-500/20 text-violet-200 border border-violet-400/30 shrink-0">معاينة</span>
+          <h3 id="preview-title" class="text-xs sm:text-sm font-extrabold text-white truncate max-w-[45vw] sm:max-w-[360px]">ملف</h3>
+          <span id="preview-size" class="text-[10px] text-purple-200/55 shrink-0"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-preview-download" class="px-3 py-1.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/45 border border-emerald-400/35 text-emerald-100 text-xs font-bold cursor-pointer">تحميل</button>
+          <a id="preview-external-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs text-purple-100">فتح خارجياً</a>
+          <button type="button" id="btn-close-preview" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="preview-body" class="flex-1 bg-black/50 flex items-center justify-center overflow-auto min-h-[320px] sm:min-h-[520px] p-2"></div>
+    </div>
+  </div>
+
   <script>
     // ==================== CONFIG ====================
     const FIREBASE_CONFIG = {
@@ -885,24 +905,171 @@
       });
     }
 
+    function extractDriveFileId(url) {
+      if (!url) return '';
+      const m1 = String(url).match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return m2[1];
+      return '';
+    }
+
+    function optimizeCloudinaryUrl(url) {
+      if (!url || !String(url).includes('res.cloudinary.com') || !String(url).includes('/image/upload/')) return url;
+      if (String(url).includes('/image/upload/f_auto,q_auto')) return url;
+      return String(url).replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1280,c_limit/');
+    }
+
+    async function compressImageFile(fileOrBlob, filename, maxDim = 1280, quality = 0.76) {
+      const mime = (fileOrBlob && fileOrBlob.type) || '';
+      const isCompressible = /^image\/(jpe?g|png|webp|bmp)$/i.test(mime) || (/\.(jpe?g|png|webp)$/i.test(filename || '') && !/gif|svg/i.test(mime));
+      if (!isCompressible || (fileOrBlob.size && fileOrBlob.size < 45 * 1024)) {
+        return { blob: fileOrBlob, name: filename, type: mime, compressed: false, originalSize: fileOrBlob.size || 0 };
+      }
+      try {
+        const imgUrl = URL.createObjectURL(fileOrBlob);
+        const img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = reject;
+          i.src = imgUrl;
+        });
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(imgUrl);
+        const outBlob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality));
+        if (!outBlob || (fileOrBlob.size && outBlob.size >= fileOrBlob.size * 0.96)) {
+          return { blob: fileOrBlob, name: filename, type: mime, compressed: false, originalSize: fileOrBlob.size || 0 };
+        }
+        const newName = (filename || 'image.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+        return { blob: outBlob, name: newName, type: 'image/jpeg', compressed: true, originalSize: fileOrBlob.size || 0 };
+      } catch {
+        return { blob: fileOrBlob, name: filename, type: mime, compressed: false, originalSize: fileOrBlob.size || 0 };
+      }
+    }
+
+    async function directDownloadAsset(url, filename = 'file') {
+      if (!url) return;
+      try {
+        showToast('جاري تجهيز التحميل...', 'info');
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename || 'file';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+        showToast('تم بدء التحميل', 'success');
+      } catch {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.download = filename || 'file';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    }
+
+    let currentPreviewDownload = { url: '', name: 'file' };
+    function openMediaPreview({ url, downloadUrl = '', name = 'ملف', type = '', size = 0, driveFileId = '' }) {
+      if (!url) return;
+      const modal = $('media-preview-modal');
+      const body = $('preview-body');
+      const isImg = (type || '').startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(name || url);
+      const isPdf = (type || '').includes('pdf') || /\.pdf(\?|$)/i.test(name || url);
+      const isOffice = /\.(docx?|xlsx?|pptx?)(\?|$)/i.test(name || url);
+      const did = driveFileId || extractDriveFileId(url);
+      const extHref = downloadUrl || url;
+
+      $('preview-title').textContent = name || 'ملف';
+      $('preview-size').textContent = size ? formatSize(size) : '';
+      $('preview-kind-badge').textContent = isImg ? 'صورة' : (isPdf ? 'PDF' : (isOffice ? 'مستند' : 'ملف'));
+      $('preview-external-link').href = url;
+      currentPreviewDownload = {
+        url: did ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(did)}` : extHref,
+        name: name || (isImg ? 'image.jpg' : 'file')
+      };
+
+      if (isImg) {
+        const displayUrl = optimizeCloudinaryUrl(url);
+        body.innerHTML = `<img src="${escapeHtml(displayUrl)}" alt="${escapeHtml(name)}" class="max-h-[76vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10" />`;
+      } else if (did) {
+        const iframeSrc = `https://drive.google.com/file/d/${encodeURIComponent(did)}/preview`;
+        body.innerHTML = `<iframe src="${escapeHtml(iframeSrc)}" class="w-full h-[75vh] rounded-2xl border border-white/10 bg-[#130d24]" allow="autoplay"></iframe>`;
+      } else if (isOffice) {
+        const iframeSrc = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
+        body.innerHTML = `<iframe src="${escapeHtml(iframeSrc)}" class="w-full h-[75vh] rounded-2xl border border-white/10 bg-white"></iframe>`;
+      } else if (isPdf) {
+        const iframeSrc = `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
+        body.innerHTML = `<iframe src="${escapeHtml(iframeSrc)}" class="w-full h-[75vh] rounded-2xl border border-white/10 bg-white"></iframe>`;
+      } else {
+        const iframeSrc = `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
+        body.innerHTML = `<iframe src="${escapeHtml(iframeSrc)}" class="w-full h-[75vh] rounded-2xl border border-white/10 bg-white"></iframe>`;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeMediaPreview() {
+      const modal = $('media-preview-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      $('preview-body').innerHTML = '';
+    }
+
+    $('btn-close-preview')?.addEventListener('click', closeMediaPreview);
+    $('btn-preview-download')?.addEventListener('click', () => directDownloadAsset(currentPreviewDownload.url, currentPreviewDownload.name));
+    $('media-preview-modal')?.addEventListener('click', e => {
+      if (e.target.id === 'media-preview-modal') closeMediaPreview();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !$('media-preview-modal')?.classList.contains('hidden')) closeMediaPreview();
+    });
+
     async function uploadFileAsset(fileOrBlob, filename) {
       const prog = $('upload-progress-text');
-      if (prog) { prog.textContent = 'جاري رفع الملف إلى السحابة...'; prog.classList.remove('hidden'); }
+      if (prog) { prog.textContent = 'جاري تجهيز وضغط الملف...'; prog.classList.remove('hidden'); }
       try {
+        const opt = await compressImageFile(fileOrBlob, filename);
+        const targetBlob = opt.blob;
+        const targetName = opt.name;
+        const targetType = opt.type;
+        if (opt.compressed) {
+          showToast(`تم ضغط الصورة: ${formatSize(opt.originalSize)} ← ${formatSize(targetBlob.size)}`, 'info');
+        }
+        if (prog) prog.textContent = 'جاري رفع الملف إلى السحابة...';
         if (CLOUDINARY_CLOUD_NAME && CLOUDINARY_UPLOAD_PRESET) {
           const fd = new FormData();
-          fd.append('file', fileOrBlob, filename);
+          fd.append('file', targetBlob, targetName);
           fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
           const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: 'POST', body: fd });
           const data = await res.json();
           if (!data.secure_url) throw new Error((data.error && data.error.message) || 'فشل رفع الملف');
-          return { url: data.secure_url, name: filename, size: fileOrBlob.size || 0, type: fileOrBlob.type || '' };
+          return { url: data.secure_url, name: targetName, size: targetBlob.size || 0, type: targetType || '', compressed: opt.compressed };
         }
-        if (fileOrBlob.size > MAX_INLINE_FILE_BYTES) {
+        if (targetBlob.size > MAX_INLINE_FILE_BYTES) {
           throw new Error('حجم الملف كبير جداً');
         }
-        const url = await fileToDataUrl(fileOrBlob);
-        return { url, name: filename, size: fileOrBlob.size || 0, type: fileOrBlob.type || '' };
+        const url = await fileToDataUrl(targetBlob);
+        return { url, name: targetName, size: targetBlob.size || 0, type: targetType || '', compressed: opt.compressed };
       } finally {
         if (prog) prog.classList.add('hidden');
       }
@@ -1420,13 +1587,31 @@
           body += `<audio controls src="${escapeHtml(m.fileUrl)}" class="mt-1"></audio>`;
         } else if (m.type === 'file' && m.fileUrl) {
           const isImg = (m.fileType || '').startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(m.fileName || m.fileUrl);
+          const safeUrl = escapeHtml(m.fileUrl);
+          const safeName = escapeHtml(m.fileName || (isImg ? 'image.jpg' : 'file'));
+          const safeType = escapeHtml(m.fileType || '');
+          const safeSize = Number(m.fileSize || 0);
           if (isImg) {
-            body += `<a href="${escapeHtml(m.fileUrl)}" target="_blank" rel="noopener"><img src="${escapeHtml(m.fileUrl)}" alt="" class="max-h-60 rounded-xl mt-1 border border-white/10 object-cover" /></a>`;
+            const thumbUrl = escapeHtml(optimizeCloudinaryUrl(m.fileUrl));
+            body += `<div class="mt-1 space-y-1.5">
+              <img src="${thumbUrl}" alt="${safeName}" loading="lazy" data-preview-url="${safeUrl}" data-preview-name="${safeName}" data-preview-type="image/jpeg" data-preview-size="${safeSize}" class="max-h-60 rounded-xl border border-white/10 object-cover cursor-pointer hover:opacity-90 transition" />
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-preview-url="${safeUrl}" data-preview-name="${safeName}" data-preview-type="image/jpeg" data-preview-size="${safeSize}" class="px-2.5 py-1 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/30 text-[10px] font-bold text-violet-100 cursor-pointer">معاينة</button>
+                <button type="button" data-dl-url="${safeUrl}" data-dl-name="${safeName}" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/30 text-[10px] font-bold text-emerald-100 cursor-pointer">تحميل</button>
+                ${safeSize ? `<span class="text-[10px] text-purple-200/50 mr-auto">${formatSize(safeSize)}</span>` : ''}
+              </div>
+            </div>`;
           } else {
-            body += `<a href="${escapeHtml(m.fileUrl)}" target="_blank" rel="noopener" download="${escapeHtml(m.fileName || 'file')}" class="mt-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-black/30 border border-white/10 hover:bg-black/45 text-xs text-purple-100">
-              <span>${escapeHtml(m.fileName || 'ملف مرفق')}</span>
-              <span class="text-[10px] text-purple-200/55">${formatSize(m.fileSize)}</span>
-            </a>`;
+            body += `<div class="mt-1 p-2.5 rounded-xl bg-black/30 border border-white/10 space-y-2 min-w-[200px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-purple-100 truncate">${safeName}</span>
+                <span class="text-[10px] text-purple-200/55 shrink-0">${formatSize(safeSize)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-preview-url="${safeUrl}" data-preview-name="${safeName}" data-preview-type="${safeType}" data-preview-size="${safeSize}" class="flex-1 py-1.5 rounded-lg bg-violet-600/30 hover:bg-violet-600/45 border border-violet-400/35 text-[11px] font-bold text-white cursor-pointer">معاينة من الموقع</button>
+                <button type="button" data-dl-url="${safeUrl}" data-dl-name="${safeName}" class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/35 text-[11px] font-bold text-emerald-100 cursor-pointer">تحميل</button>
+              </div>
+            </div>`;
           }
         } else if ((m.type === 'poll' || m.type === 'quiz') && Array.isArray(m.options)) {
           const isQuiz = m.type === 'quiz';
@@ -1524,6 +1709,19 @@
       }));
 
 
+
+      // Wire in-site preview & direct download buttons
+      box.querySelectorAll('[data-preview-url]').forEach(el => el.addEventListener('click', () => {
+        openMediaPreview({
+          url: el.dataset.previewUrl,
+          name: el.dataset.previewName,
+          type: el.dataset.previewType || '',
+          size: Number(el.dataset.previewSize || 0)
+        });
+      }));
+      box.querySelectorAll('[data-dl-url]').forEach(el => el.addEventListener('click', () => {
+        directDownloadAsset(el.dataset.dlUrl, el.dataset.dlName);
+      }));
 
       // Wire reply / edit / delete + swipe right
       box.querySelectorAll('.msg-bubble').forEach(bubble => {
@@ -1744,12 +1942,20 @@
       const category = $('sum-category').value;
       const f = $('sum-file').files[0];
       if (!title || !f) return;
-      const btn = $('btn-upload-summary'); btn.disabled = true; btn.textContent = 'جاري الرفع...';
+      const btn = $('btn-upload-summary'); btn.disabled = true; btn.textContent = 'جاري الرفع إلى Drive (15GB)...';
       try {
-        const asset = await uploadFileAsset(f, f.name);
+        const opt = await compressImageFile(f, f.name);
+        const uploadTarget = opt.compressed ? new File([opt.blob], opt.name, { type: opt.type }) : f;
+        const uploaded = await uploadToGoogleDrive(uploadTarget, uploadTarget.name);
         await db.collection('summaries').add({
           title, subject: 'اللغة العربية', category,
-          fileUrl: asset.url, fileName: asset.name, fileSize: asset.size, fileType: asset.type,
+          storage: 'gdrive',
+          driveFileId: uploaded.fileId,
+          fileUrl: uploaded.viewUrl,
+          downloadUrl: uploaded.downloadUrl || uploaded.viewUrl,
+          fileName: uploaded.name || uploadTarget.name,
+          fileSize: uploaded.size || uploadTarget.size,
+          fileType: uploaded.mimeType || uploadTarget.type,
           uploaderId: currentUser.uid, uploaderName: currentUser.name || 'الأستاذ',
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -1789,15 +1995,30 @@
               <h4 class="text-sm font-extrabold text-white leading-snug">${escapeHtml(s.title)}</h4>
               <p class="text-[11px] text-purple-200/60 mt-1">بواسطة: ${escapeHtml(s.uploaderName || 'الأستاذ')}</p>
             </div>
-            <div class="flex items-center gap-2 pt-2 border-t border-white/[0.06]">
-              <a href="${escapeHtml(s.fileUrl)}" target="_blank" rel="noopener" download="${escapeHtml(s.fileName || s.title)}" class="flex-1 text-center py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 text-xs font-bold text-white border border-violet-400/35">فتح وتحميل</a>
-              ${canDel ? `<button type="button" data-delsum="${s.id}" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-200 border border-rose-400/25 cursor-pointer">حذف</button>` : ''}
+            <div class="flex items-center gap-1.5 pt-2 border-t border-white/[0.06]">
+              <button type="button" data-sum-preview="${escapeHtml(s.id)}" class="flex-1 py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 text-xs font-bold text-white border border-violet-400/35 cursor-pointer">معاينة</button>
+              <button type="button" data-sum-dl="${escapeHtml(s.id)}" class="px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-xs font-bold text-emerald-100 border border-emerald-400/35 cursor-pointer">تحميل</button>
+              ${canDel ? `<button type="button" data-delsum="${s.id}" data-driveid="${escapeHtml(s.driveFileId || '')}" data-storage="${escapeHtml(s.storage || '')}" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-200 border border-rose-400/25 cursor-pointer">حذف</button>` : ''}
             </div>
           </div>`;
       }).join('');
+      grid.querySelectorAll('[data-sum-preview]').forEach(btn => btn.addEventListener('click', () => {
+        const s = allSummaries.find(x => x.id === btn.dataset.sumPreview);
+        if (s) openMediaPreview({ url: s.fileUrl, downloadUrl: s.downloadUrl || s.fileUrl, name: s.fileName || s.title, type: s.fileType || '', size: s.fileSize || 0, driveFileId: s.driveFileId || '' });
+      }));
+      grid.querySelectorAll('[data-sum-dl]').forEach(btn => btn.addEventListener('click', () => {
+        const s = allSummaries.find(x => x.id === btn.dataset.sumDl);
+        if (!s) return;
+        const did = s.driveFileId || extractDriveFileId(s.fileUrl);
+        const dlUrl = did ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(did)}` : (s.downloadUrl || s.fileUrl);
+        directDownloadAsset(dlUrl, s.fileName || s.title);
+      }));
       grid.querySelectorAll('[data-delsum]').forEach(btn => btn.addEventListener('click', async () => {
-        try { await db.collection('summaries').doc(btn.dataset.delsum).delete(); }
-        catch { showToast('تعذّر الحذف', 'error'); }
+        try {
+          if (btn.dataset.storage === 'gdrive' && btn.dataset.driveid) await deleteFromGoogleDrive(btn.dataset.driveid);
+          await db.collection('summaries').doc(btn.dataset.delsum).delete();
+          showToast('تم الحذف', 'success');
+        } catch { showToast('تعذّر الحذف', 'error'); }
       }));
     }
 
@@ -1871,12 +2092,16 @@
                 ${v.note ? `<p class="text-[11px] text-purple-200/65 mt-1">${escapeHtml(v.note)}</p>` : ''}
               </div>
               <div class="flex items-center gap-1.5 pt-2 border-t border-white/[0.06]">
-                <a href="${escapeHtml(v.fileUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-bold text-white border border-white/10">فتح</a>
+                <button type="button" data-vault-preview="${escapeHtml(v.id)}" class="flex-1 text-center py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-bold text-white border border-white/10 cursor-pointer">معاينة</button>
                 <button type="button" data-askai="${escapeHtml(code)}" class="flex-1 py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 text-[11px] font-bold text-violet-100 border border-violet-400/35 cursor-pointer">اسأل AI</button>
                 <button type="button" data-delvault="${v.id}" data-driveid="${escapeHtml(v.driveFileId || '')}" data-storage="${escapeHtml(v.storage || '')}" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-[11px] text-rose-200 border border-rose-400/25 cursor-pointer">حذف</button>
               </div>
             </div>`;
           }).join('');
+          grid.querySelectorAll('[data-vault-preview]').forEach(btn => btn.addEventListener('click', () => {
+            const v = vaultItemsCache.find(x => x.id === btn.dataset.vaultPreview);
+            if (v) openMediaPreview({ url: v.fileUrl, downloadUrl: v.downloadUrl || v.fileUrl, name: v.fileName || v.title, type: v.fileType || '', size: v.fileSize || 0, driveFileId: v.driveFileId || '' });
+          }));
           grid.querySelectorAll('[data-copycode]').forEach(btn => btn.addEventListener('click', () => {
             const code = '#' + btn.dataset.copycode;
             navigator.clipboard?.writeText(code).then(() => showToast(`تم نسخ ${code} — الصقه في مساعد AI`, 'success'));
