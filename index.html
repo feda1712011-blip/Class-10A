@@ -377,7 +377,20 @@
 
             <!-- Composer -->
             <div class="px-4 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#0b0718]/75 backdrop-blur-xl shrink-0">
-              <div class="flex items-center gap-2">
+                            <!-- Muted Student Banner -->
+              <div id="student-muted-banner" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-[11px] font-bold text-rose-200 text-center">🔇 تم كتمك مؤقتاً من قِبل أ. محمد التخيمي — يمكنك القراءة فقط حالياً.</div>
+              <!-- Stickers & Lightweight Study GIF Picker -->
+              <div id="stickers-drawer" class="hidden p-3 rounded-2xl bg-[#18102b] border border-fuchsia-400/30 shadow-2xl space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex gap-1.5 text-[11px]">
+                    <button type="button" data-stk-tab="stickers" class="px-2.5 py-1 rounded-lg bg-fuchsia-600 text-white font-bold cursor-pointer">ستيكرات الصف</button>
+                    <button type="button" data-stk-tab="gifs" class="px-2.5 py-1 rounded-lg bg-white/10 text-purple-100 font-bold cursor-pointer">GIF دراسة خفيفة</button>
+                  </div>
+                  <button type="button" id="btn-close-stickers" class="text-purple-200/60 hover:text-white text-sm cursor-pointer">✕</button>
+                </div>
+                <div id="stickers-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-44 overflow-y-auto pr-1"></div>
+              </div>
+<div class="flex items-center gap-2">
                 <label title="إرفاق صورة أو PDF أو Word" class="shrink-0 w-10 h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center cursor-pointer text-purple-200 transition">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                   <input id="chat-file-input" type="file" class="hidden" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.txt,audio/*" />
@@ -388,6 +401,7 @@
                 <button type="button" id="btn-open-poll" title="نشر تصويت أو سؤال اختياري (للأستاذ)" class="hidden shrink-0 w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 flex items-center justify-center cursor-pointer text-amber-200 transition">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
                 </button>
+                <button type="button" id="btn-toggle-stickers" title="ستيكرات و GIF دراسة خفيفة" class="shrink-0 w-10 h-10 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/35 flex items-center justify-center cursor-pointer text-base">✨</button>
                 <input id="chat-text-input" type="text" placeholder="اكتب رسالتك..." class="dark-input flex-1 rounded-xl px-4 py-2.5 text-sm" />
                 <button type="button" id="btn-send-chat" class="pill-white shrink-0 px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer">إرسال</button>
               </div>
@@ -1069,7 +1083,14 @@
       </div>
 
       <!-- Name Change Request -->
-      <form id="name-request-form" class="space-y-2.5 pt-2 border-t border-white/[0.08]">
+            <!-- Teacher-only Name Change Requests Shortcut (inside Profile Modal) -->
+      <div id="profile-teacher-reqs-box" class="hidden space-y-2 pt-2 border-t border-white/[0.08]">
+        <button type="button" id="btn-profile-open-reqs" class="w-full px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-xs font-extrabold text-amber-100 cursor-pointer flex items-center justify-between">
+          <span>📋 قسم طلبات تغيير الأسماء</span>
+          <span id="profile-pending-reqs-badge" class="px-2 py-0.5 rounded-full bg-amber-400 text-black text-[10px] font-extrabold">0</span>
+        </button>
+      </div>
+<form id="name-request-form" class="space-y-2.5 pt-2 border-t border-white/[0.08]">
         <label class="block text-xs font-bold text-purple-100">طلب تغيير الاسم (يحتاج موافقة الأستاذ)</label>
         <div class="flex gap-2">
           <input id="req-new-name" type="text" minlength="2" maxlength="40" placeholder="الاسم الجديد المطلوب" class="dark-input flex-1 rounded-xl px-3.5 py-2 text-xs" required />
@@ -1134,6 +1155,9 @@
           </button>
           <button type="button" id="btn-teacher-link-drive" class="p-3.5 rounded-2xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/35 text-xs font-extrabold text-sky-100 cursor-pointer flex items-center justify-center gap-2">
             <span>☁️</span><span id="teacher-drive-status">ربط Google Drive الأستاذ (15 جيجا)</span>
+          </button>
+          <button type="button" id="btn-teacher-open-poll" class="sm:col-span-2 p-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-xs font-extrabold text-amber-100 cursor-pointer flex items-center justify-center gap-2">
+            <span>◉</span><span>نشر تصويت / سؤال دوائر (خيار واحد مقفول لكل طالب)</span>
           </button>
         </div>
 
@@ -1862,7 +1886,7 @@
           }
           if (cred && cred.user) {
             await db.collection('users').doc(cred.user.uid).set({
-              name: 'أستاذ الصف',
+              name: 'أ. محمد التخيمي',
               email: teacherEmail,
               role: 'teacher',
               nameLocked: true,
@@ -2477,7 +2501,7 @@
         const withinWindow = mine && ageMs <= EDIT_DELETE_WINDOW_MS;
         const isTeacherUser = currentUser.role === 'teacher';
         const canDelete = isTeacherUser || withinWindow;
-        const canEdit = withinWindow && m.type === 'text';
+        const canEdit = !isTeacherUser && withinWindow && m.type === 'text';
 
         let body = '';
         if (m.replyTo && m.replyTo.text) {
@@ -2487,7 +2511,13 @@
           </div>`;
         }
 
-        if (m.type === 'audio' && m.fileUrl) {
+        if (m.type === 'sticker') {
+          const isAnim = Boolean(m.stickerAnim);
+          body += `<div class="inline-flex flex-col items-center justify-center px-5 py-3 rounded-2xl bg-gradient-to-br ${escapeHtml(m.stickerBg || 'from-violet-600/40 to-fuchsia-600/35')} border border-white/20 shadow-lg ${isAnim ? 'animate-pulse' : ''}">
+            <span class="text-4xl leading-none ${isAnim ? 'animate-bounce' : ''}">${escapeHtml(m.stickerIcon || '✨')}</span>
+            <span class="text-xs font-extrabold text-white mt-1.5">${escapeHtml(m.text || '')}</span>
+          </div>`;
+        } else if (m.type === 'audio' && m.fileUrl) {
           body += `<audio controls src="${escapeHtml(m.fileUrl)}" class="mt-1"></audio>`;
         } else if (m.type === 'file' && m.fileUrl) {
           const isImg = (m.fileType || '').startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(m.fileName || m.fileUrl);
@@ -2737,6 +2767,9 @@
     $('btn-cancel-reply').addEventListener('click', cancelReplyOrEdit);
 
     async function sendChatMessage() {
+      if (currentUser?.role !== 'teacher' && currentUser?.muted && chatMode === 'group') {
+        return showToast('🔇 تم كتمك مؤقتاً من قِبل أ. محمد التخيمي', 'error');
+      }
       if (chatMode === 'dm' && !activeDmRoomId) {
         return showToast('اختر عضواً أولاً لبدء المحادثة الخاصة', 'error');
       }
@@ -3457,7 +3490,8 @@
           <td class="py-2.5 px-3 text-white font-bold">${escapeHtml(u.name || '—')}</td>
           <td class="py-2.5 px-3 font-mono text-purple-200/75">${escapeHtml(u.studentId || '—')}</td>
           <td class="py-2.5 px-3 text-purple-200/80">${u.role === 'teacher' ? 'أستاذ' : 'طالب'}</td>
-          <td class="py-2.5 px-3">
+          <td class="py-2.5 px-3 flex flex-wrap gap-1.5">
+            ${u.uid !== currentUser.uid && u.role !== 'teacher' ? `<button type="button" data-mute-uid="${escapeHtml(u.uid)}" data-mute-next="${u.muted ? '0' : '1'}" class="px-2.5 py-1 rounded-lg ${u.muted ? 'bg-emerald-600/30 text-emerald-200 border border-emerald-400/30' : 'bg-rose-600/25 text-rose-200 border border-rose-400/30'} text-[11px] font-bold cursor-pointer">${u.muted ? 'فك الكتم' : 'كتم'}</button>` : ''}
             ${u.uid !== currentUser.uid ? `<button type="button" data-dm-direct="${u.uid}" class="px-2.5 py-1 rounded-lg bg-violet-600/35 hover:bg-violet-600/55 text-white font-bold cursor-pointer">مراسلة مباشرة</button>` : '—'}
           </td>
         </tr>
@@ -6331,7 +6365,7 @@
           callRoom: roomName,
           text: '📞 الأستاذ فتح مكالمة صوتية مباشرة — اضغط للانضمام!',
           senderId: currentUser.uid,
-          senderName: currentUser.name || 'أستاذ الصف',
+          senderName: currentUser.name || 'أ. محمد التخيمي',
           senderRole: 'teacher',
           clientCreatedMs: Date.now(),
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -6434,7 +6468,7 @@
           fileName: fileToUpload ? fileToUpload.name : '',
           mimeType: fileToUpload ? fileToUpload.type : 'text/plain',
           uploaderId: currentUser.uid,
-          uploaderName: currentUser.name || 'أستاذ الصف',
+          uploaderName: currentUser.name || 'أ. محمد التخيمي',
           isTeacherUpload: true,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -6443,7 +6477,7 @@
           noticeKind: category,
           text: `${title}${note ? ' — ' + note : ''}`,
           senderId: currentUser.uid,
-          senderName: currentUser.name || 'أستاذ الصف',
+          senderName: currentUser.name || 'أ. محمد التخيمي',
           senderRole: 'teacher',
           clientCreatedMs: Date.now(),
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -6461,6 +6495,152 @@
         btn.disabled = false; btn.textContent = 'نشر في الواجبات وإشعار الصف';
       }
     });
+
+  
+    // ==================== TEACHER PROFILE (أ. محمد التخيمي), MUTE, & STICKERS/STUDY GIFS ====================
+    const TEACHER_DEFAULT_AVATAR = 'data:image/jpeg;base64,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';
+    const TEACHER_DISPLAY_NAME = 'أ. محمد التخيمي';
+
+    const CLASS_STICKERS = [
+      { icon: '🌟', text: 'ممتاز!', bg: 'from-amber-500/40 to-orange-600/30' },
+      { icon: '👏', text: 'أحسنت يا بطل', bg: 'from-emerald-500/40 to-teal-600/30' },
+      { icon: '💯', text: 'علامة كاملة!', bg: 'from-violet-600/45 to-fuchsia-600/35' },
+      { icon: '💡', text: 'فكرة رائعة', bg: 'from-sky-500/40 to-indigo-600/35' },
+      { icon: '🤝', text: 'يعطيك العافية', bg: 'from-purple-500/40 to-violet-700/35' },
+      { icon: '🙋', text: 'سؤال مهم', bg: 'from-rose-500/40 to-pink-600/30' },
+      { icon: '✅', text: 'تم الإنجاز', bg: 'from-emerald-600/40 to-green-700/30' },
+      { icon: '👌', text: 'فاهمين تمام', bg: 'from-indigo-500/40 to-blue-700/30' },
+      { icon: '☀️', text: 'صباح الخير', bg: 'from-amber-400/35 to-yellow-600/30' },
+      { icon: '🌙', text: 'مساء النور', bg: 'from-indigo-700/50 to-purple-800/40' },
+      { icon: '🤲', text: 'شكراً أستاذ', bg: 'from-teal-500/40 to-emerald-700/30' },
+      { icon: '🚀', text: 'بالتوفيق يا أبطال', bg: 'from-violet-600/45 to-sky-600/35' }
+    ];
+
+    const STUDY_GIFS = [
+      { icon: '📚', text: 'وقت الدراسة!', bg: 'from-violet-600/50 to-purple-900/50', anim: true },
+      { icon: '🔥', text: 'حماس ألف!', bg: 'from-orange-500/45 to-rose-700/40', anim: true },
+      { icon: '🎯', text: 'تركيز عالي', bg: 'from-sky-500/45 to-indigo-800/45', anim: true },
+      { icon: '⏳', text: 'يلا نراجع', bg: 'from-amber-500/40 to-purple-800/40', anim: true },
+      { icon: '🧠', text: 'قيد الفهم...', bg: 'from-fuchsia-600/45 to-violet-900/45', anim: true },
+      { icon: '✨', text: 'إبداع!', bg: 'from-amber-400/40 to-fuchsia-700/35', anim: true },
+      { icon: '📖', text: 'اقرأ وركز', bg: 'from-emerald-500/40 to-indigo-700/40', anim: true },
+      { icon: '🏆', text: 'نحو القمة', bg: 'from-amber-500/45 to-yellow-700/40', anim: true }
+    ];
+
+    let curStickerTab = 'stickers';
+    function renderStickersGrid() {
+      const grid = $('stickers-grid');
+      if (!grid) return;
+      const items = curStickerTab === 'gifs' ? STUDY_GIFS : CLASS_STICKERS;
+      grid.innerHTML = items.map((s, i) => `<button type="button" data-stk-idx="${i}" class="p-2 rounded-xl bg-gradient-to-br ${s.bg} border border-white/15 hover:border-amber-300/60 flex flex-col items-center justify-center gap-1 cursor-pointer transition ${s.anim ? 'animate-pulse' : ''}">
+        <span class="text-2xl leading-none">${s.icon}</span>
+        <span class="text-[10px] font-extrabold text-white text-center leading-tight">${s.text}</span>
+      </button>`).join('');
+      grid.querySelectorAll('[data-stk-idx]').forEach(btn => btn.addEventListener('click', async () => {
+        const s = items[Number(btn.dataset.stkIdx)];
+        if (!s) return;
+        if (currentUser?.role !== 'teacher' && currentUser?.muted && chatMode === 'group') {
+          return showToast('🔇 تم كتمك مؤقتاً من قِبل أ. محمد التخيمي', 'error');
+        }
+        if (chatMode === 'dm' && !activeDmRoomId) return showToast('اختر عضواً أولاً', 'error');
+        $('stickers-drawer')?.classList.add('hidden');
+        try {
+          await activeMessagesCol().add({
+            type: 'sticker',
+            text: s.text,
+            stickerIcon: s.icon,
+            stickerBg: s.bg,
+            stickerAnim: Boolean(s.anim),
+            senderId: currentUser.uid,
+            senderName: currentUser.name || 'طالب',
+            senderRole: currentUser.role || 'student',
+            senderAvatar: currentUser.photoURL || '',
+            clientCreatedMs: Date.now(),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch {
+          showToast('تعذّر إرسال الستيكر', 'error');
+        }
+      }));
+    }
+
+    $('btn-toggle-stickers')?.addEventListener('click', () => {
+      const d = $('stickers-drawer');
+      if (!d) return;
+      d.classList.toggle('hidden');
+      if (!d.classList.contains('hidden')) renderStickersGrid();
+    });
+    $('btn-close-stickers')?.addEventListener('click', () => $('stickers-drawer')?.classList.add('hidden'));
+    document.querySelectorAll('[data-stk-tab]').forEach(btn => btn.addEventListener('click', () => {
+      curStickerTab = btn.dataset.stkTab;
+      document.querySelectorAll('[data-stk-tab]').forEach(b => {
+        b.className = b === btn
+          ? 'px-2.5 py-1 rounded-lg bg-fuchsia-600 text-white font-bold cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg bg-white/10 text-purple-100 font-bold cursor-pointer';
+      });
+      renderStickersGrid();
+    }));
+
+    // Teacher Profile Shortcut & Name Request Hiding + Avatar Sync
+    $('btn-teacher-open-poll')?.addEventListener('click', () => {
+      $('admin-modal')?.classList.add('hidden');
+      $('btn-open-poll')?.click();
+    });
+    $('btn-profile-open-reqs')?.addEventListener('click', () => {
+      $('profile-modal')?.classList.add('hidden');
+      $('admin-modal')?.classList.remove('hidden');
+      if (typeof loadAdminData === 'function') loadAdminData();
+    });
+
+    // Mute/Unmute delegation inside students table
+    $('admin-students-tbody')?.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-mute-uid]');
+      if (!btn || currentUser?.role !== 'teacher') return;
+      const uid = btn.dataset.muteUid;
+      const nextMuted = btn.dataset.muteNext === '1';
+      try {
+        await db.collection('users').doc(uid).update({ muted: nextMuted });
+        showToast(nextMuted ? 'تم كتم الطالب بنجاح' : 'تم فك الكتم عن الطالب', 'success');
+      } catch {
+        showToast('تعذّر تحديث حالة الكتم', 'error');
+      }
+    });
+
+    // Periodic UI sync for Teacher name/avatar, Profile modal name-request swap, and Student mute banner
+    setInterval(() => {
+      if (!currentUser) return;
+      const isT = currentUser.role === 'teacher';
+      if (isT) {
+        if (!currentUser.photoURL || currentUser.name !== TEACHER_DISPLAY_NAME) {
+          currentUser.name = TEACHER_DISPLAY_NAME;
+          currentUser.photoURL = currentUser.photoURL || TEACHER_DEFAULT_AVATAR;
+          db.collection('users').doc(currentUser.uid).update({
+            name: TEACHER_DISPLAY_NAME,
+            photoURL: currentUser.photoURL
+          }).catch(() => {});
+          if (typeof updateUserUI === 'function') updateUserUI();
+        }
+        document.querySelectorAll('form').forEach(f => {
+          if (f.querySelector('#req-new-name')) f.classList.add('hidden');
+        });
+        $('profile-teacher-reqs-box')?.classList.remove('hidden');
+        const pBadge = $('profile-pending-reqs-badge');
+        if (pBadge) pBadge.textContent = String((nameRequests || []).filter(r => r.status === 'pending' || !r.status).length);
+      } else {
+        $('profile-teacher-reqs-box')?.classList.add('hidden');
+        document.querySelectorAll('form').forEach(f => {
+          if (f.querySelector('#req-new-name')) f.classList.remove('hidden');
+        });
+        // Sync live mute status from allUsers
+        const meRec = (allUsers || []).find(u => u.uid === currentUser.uid);
+        currentUser.muted = Boolean(meRec && meRec.muted);
+        const mutedNow = currentUser.muted && chatMode === 'group';
+        $('student-muted-banner')?.classList.toggle('hidden', !mutedNow);
+        const cinp = $('chat-text-input'), cbtn = $('btn-send-chat');
+        if (cinp) cinp.disabled = mutedNow;
+        if (cbtn) cbtn.disabled = mutedNow;
+      }
+    }, 800);
 
   </script>
 </body>
