@@ -3523,7 +3523,7 @@
           <td class="py-2.5 px-3 font-mono text-purple-200/75">${escapeHtml(u.studentId || '—')}</td>
           <td class="py-2.5 px-3 text-purple-200/80">${u.role === 'teacher' ? 'أستاذ' : 'طالب'}</td>
           <td class="py-2.5 px-3 flex flex-wrap gap-1.5">
-            ${u.uid !== currentUser.uid && u.role !== 'teacher' ? `<button type="button" data-mute-uid="${escapeHtml(u.uid)}" data-mute-next="${u.muted ? '0' : '1'}" class="px-2.5 py-1 rounded-lg ${u.muted ? 'bg-emerald-600/30 text-emerald-200 border border-emerald-400/30' : 'bg-rose-600/25 text-rose-200 border border-rose-400/30'} text-[11px] font-bold cursor-pointer">${u.muted ? 'فك الكتم' : 'كتم'}</button>` : ''}
+            ${u.uid !== currentUser.uid && u.role !== 'teacher' ? `<button type="button" data-mute-uid="${escapeHtml(u.uid)}" class="px-2.5 py-1 rounded-lg ${mutedUidsSet.has(u.uid) ? 'bg-emerald-600/30 text-emerald-200 border border-emerald-400/30' : 'bg-rose-600/25 text-rose-200 border border-rose-400/30'} text-[11px] font-bold cursor-pointer">${mutedUidsSet.has(u.uid) ? 'فك الكتم' : 'كتم'}</button>` : ''}
             ${u.uid !== currentUser.uid ? `<button type="button" data-dm-direct="${u.uid}" class="px-2.5 py-1 rounded-lg bg-violet-600/35 hover:bg-violet-600/55 text-white font-bold cursor-pointer">مراسلة مباشرة</button>` : '—'}
           </td>
         </tr>
@@ -6626,17 +6626,55 @@
       if (typeof loadAdminData === 'function') loadAdminData();
     });
 
+    // Live Mute List stored in chessGames/portal_muted_users (works immediately with existing Firestore rules!)
+    const mutedUidsSet = new Set();
+    let unsubMutedList = null;
+
+    function subscribeMutedUsers() {
+      if (unsubMutedList || !db || !currentUser) return;
+      unsubMutedList = db.collection('chessGames').doc('portal_muted_users').onSnapshot(doc => {
+        mutedUidsSet.clear();
+        const arr = (doc.exists && Array.isArray(doc.data().uids)) ? doc.data().uids : [];
+        arr.forEach(id => mutedUidsSet.add(id));
+        if (currentUser && currentUser.role !== 'teacher') {
+          currentUser.muted = mutedUidsSet.has(currentUser.uid);
+        }
+        applyStudentMuteUI();
+        if (typeof renderAdminStudents === 'function') renderAdminStudents();
+      }, () => {});
+    }
+
+    function applyStudentMuteUI() {
+      if (!currentUser || currentUser.role === 'teacher') {
+        $('student-muted-banner')?.classList.add('hidden');
+        return;
+      }
+      const mutedNow = mutedUidsSet.has(currentUser.uid) && chatMode === 'group';
+      $('student-muted-banner')?.classList.toggle('hidden', !mutedNow);
+      ['chat-text-input', 'btn-send-chat', 'btn-start-rec', 'btn-toggle-stickers'].forEach(id => {
+        const el = $(id);
+        if (el) el.disabled = mutedNow;
+      });
+    }
+
     // Mute/Unmute delegation inside students table
     $('admin-students-tbody')?.addEventListener('click', async e => {
       const btn = e.target.closest('[data-mute-uid]');
       if (!btn || currentUser?.role !== 'teacher') return;
       const uid = btn.dataset.muteUid;
-      const nextMuted = btn.dataset.muteNext === '1';
+      const nextMuted = !mutedUidsSet.has(uid);
+      if (nextMuted) mutedUidsSet.add(uid); else mutedUidsSet.delete(uid);
       try {
-        await db.collection('users').doc(uid).update({ muted: nextMuted });
-        showToast(nextMuted ? 'تم كتم الطالب بنجاح' : 'تم فك الكتم عن الطالب', 'success');
-      } catch {
-        showToast('تعذّر تحديث حالة الكتم', 'error');
+        await db.collection('chessGames').doc('portal_muted_users').set({
+          gameType: 'muted_users',
+          uids: [...mutedUidsSet],
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        if (typeof renderAdminStudents === 'function') renderAdminStudents();
+        showToast(nextMuted ? 'تم كتم الطالب عن الشات الجماعي' : 'تم فك الكتم عن الطالب', 'success');
+      } catch (err) {
+        if (nextMuted) mutedUidsSet.delete(uid); else mutedUidsSet.add(uid);
+        showToast('تعذّر تحديث حالة الكتم: ' + (err.message || ''), 'error');
       }
     });
 
@@ -6660,6 +6698,7 @@
         $('profile-teacher-reqs-box')?.classList.remove('hidden');
         $('library-drive-pub-card')?.classList.remove('hidden');
         $('btn-open-poll')?.classList.remove('hidden');
+        subscribeMutedUsers();
         const pBadge = $('profile-pending-reqs-badge');
         if (pBadge) pBadge.textContent = String((nameRequests || []).filter(r => r.status === 'pending' || !r.status).length);
       } else {
@@ -6669,14 +6708,9 @@
         document.querySelectorAll('form').forEach(f => {
           if (f.querySelector('#req-new-name')) f.classList.remove('hidden');
         });
-        // Sync live mute status from allUsers
-        const meRec = (allUsers || []).find(u => u.uid === currentUser.uid);
-        currentUser.muted = Boolean(meRec && meRec.muted);
-        const mutedNow = currentUser.muted && chatMode === 'group';
-        $('student-muted-banner')?.classList.toggle('hidden', !mutedNow);
-        const cinp = $('chat-text-input'), cbtn = $('btn-send-chat');
-        if (cinp) cinp.disabled = mutedNow;
-        if (cbtn) cbtn.disabled = mutedNow;
+        subscribeMutedUsers();
+        currentUser.muted = mutedUidsSet.has(currentUser.uid);
+        applyStudentMuteUI();
       }
     }, 800);
 
