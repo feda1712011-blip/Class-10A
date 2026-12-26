@@ -88,9 +88,26 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.55); }
     audio { height: 34px; max-width: 240px; }
     select option { background: #140d26; color: #f4f2ff; }
+  
+    @keyframes capSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes capFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    #boot-splash { transition: opacity 0.35s ease, visibility 0.35s ease; }
+    #boot-splash.boot-done { opacity: 0; visibility: hidden; pointer-events: none; }
   </style>
 </head>
 <body class="antialiased selection:bg-violet-500/40 selection:text-white">
+  <!-- ==================== BOOT LOADING SPLASH ==================== -->
+  <div id="boot-splash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0c0718]">
+    <div class="relative w-28 h-28 flex items-center justify-center">
+      <div class="absolute inset-0 rounded-full border-2 border-violet-500/20"></div>
+      <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-violet-400 border-r-fuchsia-400" style="animation: capSpin 1.1s linear infinite;"></div>
+      <div class="w-20 h-20 rounded-full bg-violet-600/15 blur-xl absolute"></div>
+      <img id="boot-cap-img" src="" alt="صفّنا" class="relative w-16 h-16 object-contain drop-shadow-[0_0_18px_rgba(167,139,250,0.45)]" style="animation: capFloat 2.2s ease-in-out infinite;" />
+    </div>
+    <p class="mt-5 text-sm font-extrabold text-white tracking-wide">صفّنا — Class 10-A</p>
+    <p class="mt-1 text-xs text-purple-200/60">جاري التحميل...</p>
+  </div>
+
   <div class="ambient-bg">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -100,7 +117,7 @@
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden px-5 py-2.5 rounded-full text-sm font-semibold shadow-2xl border backdrop-blur-xl max-w-[92vw] text-center"></div>
 
   <!-- ==================== VIEW 1: LOGIN SCREEN ==================== -->
-  <div id="view-login" class="relative z-10 min-h-screen flex items-center justify-center p-3 sm:p-6">
+  <div id="view-login" class="hidden relative z-10 min-h-screen flex items-center justify-center p-3 sm:p-6">
     <div class="glass-card w-full max-w-5xl rounded-3xl overflow-hidden fade-in">
       <header class="flex items-center justify-between px-6 sm:px-9 py-4 border-b border-white/[0.06]">
         <div class="flex items-center gap-2.5">
@@ -166,7 +183,7 @@
         <span class="font-extrabold text-white text-base">صفّنا</span>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" class="btn-open-call px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+        <button type="button" class="btn-open-call hidden px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
           <span>مكالمة</span>
         </button>
@@ -263,7 +280,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" class="btn-open-call hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 text-xs font-bold cursor-pointer transition">
+            <button type="button" class="btn-open-call hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 text-xs font-bold cursor-pointer transition">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
               <span>مكالمة جماعية</span>
             </button>
@@ -765,17 +782,25 @@
         db = firebase.firestore();
         auth.onAuthStateChanged(handleAuthUser);
       } catch (e) {
-        showToast('تعذّر تهيئة قاعدة البيانات', 'error');
+        showToast('تعذّر تهيئة قاعدة البيانات', 'error'); hideBootSplash();
       }
     }
 
     // ==================== AUTH ====================
+    (() => { const b = document.getElementById('boot-cap-img'); const l = document.querySelector('#view-login img'); if (b && l) b.src = l.src; })();
+    function hideBootSplash() {
+      const el = $('boot-splash');
+      if (el && !el.classList.contains('boot-done')) el.classList.add('boot-done');
+    }
+    setTimeout(hideBootSplash, 5000);
+    
     async function handleAuthUser(fbUser) {
       if (!fbUser) {
         cleanupListeners();
         currentUser = null;
         $('view-app').classList.add('hidden');
         $('view-login').classList.remove('hidden');
+        hideBootSplash();
         return;
       }
       try {
@@ -845,6 +870,7 @@
     function openWorkspace() {
       $('view-login').classList.add('hidden');
       $('view-app').classList.remove('hidden');
+      hideBootSplash();
       updateUserUI();
 
       // First login name choice ONCE
@@ -978,12 +1004,41 @@
     });
 
     // ==================== CALL MODAL (TOP BAR BUTTON) ====================
+    function updateCallButtons() {
+      const isTeacher = currentUser && currentUser.role === 'teacher';
+      const inPrivateDm = chatMode === 'dm' && Boolean(activeDmPeer && activeDmRoomId);
+      const canShow = inPrivateDm || (chatMode === 'group' && isTeacher);
+      const label = inPrivateDm ? 'مكالمة خاصة' : 'مكالمة جماعية';
+      document.querySelectorAll('.btn-open-call').forEach(btn => {
+        const span = btn.querySelector('span');
+        if (span) span.textContent = label;
+        if (canShow) {
+          btn.classList.remove('hidden');
+          btn.classList.add('inline-flex');
+        } else {
+          btn.classList.add('hidden');
+          btn.classList.remove('inline-flex', 'md:inline-flex');
+        }
+      });
+    }
     document.querySelectorAll('.btn-open-call').forEach(btn => {
       btn.addEventListener('click', () => {
+        const isTeacher = currentUser && currentUser.role === 'teacher';
+        const inPrivateDm = chatMode === 'dm' && Boolean(activeDmPeer && activeDmRoomId);
+        if (!inPrivateDm && !isTeacher) {
+          return showToast('المكالمة الجماعية متاحة للأستاذ فقط', 'error');
+        }
+        const roomName = inPrivateDm
+          ? `Saffana-10A-DM-${String(activeDmRoomId).replace(/[^a-zA-Z0-9_-]/g, '')}`
+          : JITSI_ROOM_NAME;
         const displayName = encodeURIComponent(currentUser?.name || 'طالب');
-        const url = `https://meet.jit.si/${JITSI_ROOM_NAME}#userInfo.displayName="${displayName}"`;
-        $('jitsi-external-link').href = url;
-        $('jitsi-container').innerHTML = `<iframe src="${url}" allow="camera; microphone; fullscreen; display-capture; autoplay" class="w-full h-full border-0"></iframe>`;
+        const url = `https://meet.jit.si/${roomName}#userInfo.displayName="${displayName}"`;
+        const cont = $('jitsi-container');
+        if (cont) cont.innerHTML = `<iframe id="jitsi-iframe" src="${url}" allow="camera; microphone; fullscreen; display-capture; autoplay" class="w-full h-full border-0"></iframe>`;
+        const ext = $('call-external-link');
+        if (ext) ext.href = `https://meet.jit.si/${roomName}`;
+        const modalTitle = $('call-modal-title');
+        if (modalTitle) modalTitle.textContent = inPrivateDm ? `مكالمة خاصة مع ${activeDmPeer.name}` : 'مكالمة الصف الجماعية';
         $('call-modal').classList.remove('hidden');
       });
     });
@@ -1033,6 +1088,7 @@
       $('chat-header-sub').textContent = 'اسحب الرسالة لليمين للرد · التعديل والحذف خلال 30 ثانية';
       cancelReplyOrEdit();
       if ($('btn-open-poll')) $('btn-open-poll').classList.toggle('hidden', currentUser.role !== 'teacher');
+      updateCallButtons();
       subscribeGroupChat();
     });
 
@@ -1042,6 +1098,7 @@
       $('btn-mode-group').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-purple-200/75 hover:text-white cursor-pointer transition';
       $('dm-panel').classList.remove('hidden');
       if ($('btn-open-poll')) $('btn-open-poll').classList.add('hidden');
+      updateCallButtons();
       if (!activeDmPeer && window.innerWidth < 640) $('chat-conversation-wrap').classList.add('hidden');
       $('chat-header-title').textContent = activeDmPeer ? `محادثة خاصة: ${activeDmPeer.name}` : 'المحادثات الخاصة';
       $('chat-header-sub').textContent = currentUser.role === 'teacher' ? 'بصفتك أستاذ، تقدر تراسل أي طالب مباشرة بدون طلب' : 'ابحث بالاسم أو ID وأرسل طلب محادثة';
@@ -1116,7 +1173,7 @@
         }
 
         return `
-          <div class="p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] flex items-center gap-2.5">
+          <div ${canChat ? `data-open-dm-row="${u.uid}"` : ''} class="p-2 rounded-xl bg-white/[0.03] ${canChat ? 'hover:bg-violet-600/20 hover:border-violet-400/40 cursor-pointer' : 'hover:bg-white/[0.06]'} border border-white/[0.06] flex items-center gap-2.5 transition">
             <img src="${escapeHtml(u.photoURL || DEFAULT_AVATAR)}" alt="" class="w-8 h-8 rounded-full object-cover bg-violet-900/40 shrink-0" />
             <div class="min-w-0 flex-1">
               <p class="text-xs font-bold text-white truncate">${escapeHtml(u.name || 'طالب')} ${peerIsTeacher ? '<span class="text-amber-300 text-[10px]">(أستاذ)</span>' : ''}</p>
@@ -1144,6 +1201,11 @@
         } catch { showToast('تعذّر إرسال الطلب', 'error'); }
       }));
 
+      listEl.querySelectorAll('[data-open-dm-row]').forEach(row => row.addEventListener('click', e => {
+        if (e.target.closest('button')) return;
+        const peer = allUsers.find(u => u.uid === row.dataset.openDmRow);
+        if (peer) openDmWith(peer);
+      }));
       listEl.querySelectorAll('[data-open-dm]').forEach(b => b.addEventListener('click', () => {
         const peer = allUsers.find(x => x.uid === b.dataset.openDm); if (!peer) return;
         openDmWith(peer);
@@ -1164,6 +1226,7 @@
       }
       cancelReplyOrEdit();
       subscribeDmChat(activeDmRoomId);
+      updateCallButtons();
     }
 
     // ==================== CHAT CORE (GROUP & DM, 10s EDIT/DELETE, REPLY + SWIPE) ====================
