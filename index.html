@@ -904,6 +904,8 @@
     let editDraft = null;    // { id, collectionRef, oldText }
     let mediaRecorder = null, audioChunks = [], recInterval = null, recSeconds = 0, cancelRec = false;
     let aiHistory = [];
+    const mySentMsgMs = new Map();
+    const chatMsgTextMap = new Map();
 
     // ==================== HELPERS ====================
     const $ = id => document.getElementById(id);
@@ -1642,10 +1644,17 @@
       box.innerHTML = snap.docs.map(doc => {
         const m = doc.data();
         const mine = m.senderId === currentUser.uid;
-        const createdMs = getMsgCreatedMs(m);
-        const remainingSec = Math.max(0, Math.ceil((EDIT_DELETE_WINDOW_MS - (now - createdMs)) / 1000));
-        const withinWindow = mine && (now - createdMs <= EDIT_DELETE_WINDOW_MS);
-        const canDelete = currentUser.role === 'teacher' || withinWindow;
+        if (m.type === 'text') chatMsgTextMap.set(doc.id, m.text || '');
+        const serverCreatedMs = getMsgCreatedMs(m);
+        const localCreatedMs = mySentMsgMs.get(doc.id) || (typeof m.clientCreatedMs === 'number' ? m.clientCreatedMs : 0);
+        const createdMs = (mine && localCreatedMs && Math.abs(serverCreatedMs - localCreatedMs) > 5000) ? localCreatedMs : serverCreatedMs;
+        if (mine && !mySentMsgMs.has(doc.id) && (doc.metadata?.hasPendingWrites || (now - createdMs >= -60000 && now - createdMs <= EDIT_DELETE_WINDOW_MS))) {
+          mySentMsgMs.set(doc.id, createdMs);
+        }
+        const ageMs = Math.max(0, now - createdMs);
+        const withinWindow = mine && ageMs <= EDIT_DELETE_WINDOW_MS;
+        const isTeacherUser = currentUser.role === 'teacher';
+        const canDelete = isTeacherUser || withinWindow;
         const canEdit = withinWindow && m.type === 'text';
 
         let body = '';
@@ -1772,7 +1781,7 @@
                   <span>${formatTime(m.createdAt)}${m.editedAt ? ' · تم التعديل' : ''}</span>
                   <button type="button" data-reply="${doc.id}" class="text-violet-200 hover:text-white cursor-pointer font-bold">رد</button>
                   ${canEdit ? `<button type="button" data-edit="${doc.id}" data-created="${createdMs}" class="timed-action text-sky-300 hover:text-sky-200 cursor-pointer font-bold">تعديل</button>` : ''}
-                  ${canDelete ? `<button type="button" data-del="${doc.id}" data-created="${createdMs}" class="${currentUser.role === 'teacher' && !mine ? '' : (mine ? 'timed-action ' : '')}text-rose-300 hover:text-rose-200 cursor-pointer font-bold">حذف</button>` : ''}
+                  ${canDelete ? `<button type="button" data-del="${doc.id}" data-created="${createdMs}" class="${isTeacherUser ? '' : 'timed-action '}text-rose-300 hover:text-rose-200 cursor-pointer font-bold">حذف</button>` : ''}
                 </div>
               </div>
               ${body}
@@ -1852,8 +1861,9 @@
           btn.remove();
           return;
         }
+        const fullTxt = chatMsgTextMap.get(btn.dataset.edit);
         const b = btn.closest('.msg-bubble');
-        startEdit(btn.dataset.edit, colRef, b.dataset.preview);
+        startEdit(btn.dataset.edit, colRef, fullTxt !== undefined ? fullTxt : (b?.dataset?.preview || ''));
       }));
 
       box.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => {
@@ -1872,12 +1882,11 @@
     setInterval(() => {
       document.querySelectorAll('.timed-action').forEach(btn => {
         const createdMs = Number(btn.dataset.created || 0);
-        const rem = Math.max(0, Math.ceil((EDIT_DELETE_WINDOW_MS - (Date.now() - createdMs)) / 1000));
-        if (rem <= 0) {
+        const age = Date.now() - createdMs;
+        if (age > EDIT_DELETE_WINDOW_MS) {
           btn.remove();
         } else {
-          const isEdit = btn.hasAttribute('data-edit');
-          btn.textContent = isEdit ? 'تعديل' : 'حذف';
+          btn.textContent = btn.hasAttribute('data-edit') ? 'تعديل' : 'حذف';
         }
       });
     }, 1000);
@@ -1938,6 +1947,7 @@
         senderRole: currentUser.role || 'student',
         type: 'text',
         text,
+        clientCreatedMs: Date.now(),
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       };
       if (replyDraft) payload.replyTo = replyDraft;
@@ -1945,7 +1955,8 @@
       inp.value = '';
       cancelReplyOrEdit();
       try {
-        await activeMessagesCol().add(payload);
+        const ref = await activeMessagesCol().add(payload);
+        if (ref && ref.id) mySentMsgMs.set(ref.id, payload.clientCreatedMs);
       } catch {
         showToast('تعذّر إرسال الرسالة', 'error');
       }
@@ -1968,6 +1979,7 @@
           fileName: asset.name,
           fileSize: asset.size,
           fileType: asset.type,
+          clientCreatedMs: Date.now(),
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       } catch (err) { showToast(err.message || 'تعذّر إرسال الملف', 'error'); }
