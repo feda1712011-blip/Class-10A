@@ -558,19 +558,73 @@
           </div>
         </div>
 
-        <!-- 1) CHESS ARENA -->
-        <div id="game-chess" class="hidden max-w-2xl mx-auto space-y-3">
-          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <select id="chess-mode" class="dark-input rounded-xl px-3 py-1.5 text-xs">
-                <option value="ai">ضد AI (أسود)</option>
-                <option value="2p">لاعبين (نفس الجهاز)</option>
-              </select>
-              <button type="button" id="btn-chess-reset" class="px-3 py-1.5 rounded-xl bg-violet-600/40 hover:bg-violet-600/60 text-xs font-bold text-white cursor-pointer">لعبة جديدة</button>
+        <!-- 1) CHESS ARENA (CHESS.COM STYLE: THEMES, SVG PIECES, SOUND, ARROWS, CLOCKS, ONLINE CHALLENGES) -->
+        <div id="game-chess" class="hidden max-w-3xl mx-auto space-y-3">
+          <!-- Controls Bar -->
+          <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="chess-mode" class="dark-input rounded-xl px-2.5 py-1.5 text-xs">
+                  <option value="ai">ضد AI</option>
+                  <option value="2p">لاعبين (نفس الجهاز)</option>
+                  <option value="online">أونلاين (تحدي طالب)</option>
+                </select>
+                <select id="chess-theme" class="dark-input rounded-xl px-2.5 py-1.5 text-xs" title="شكل الرقعة">
+                  <option value="green">أخضر وأبيض</option>
+                  <option value="wood">خشبي وأبيض</option>
+                  <option value="slate">أسود وأبيض</option>
+                </select>
+                <select id="chess-time" class="dark-input rounded-xl px-2.5 py-1.5 text-xs" title="الوقت لكل لاعب">
+                  <option value="5">5 دقائق</option>
+                  <option value="10">10 دقائق</option>
+                </select>
+                <select id="chess-color" class="dark-input rounded-xl px-2.5 py-1.5 text-xs" title="لون قطعك">
+                  <option value="random">عشوائي (أبيض/أسود)</option>
+                  <option value="w">أبيض</option>
+                  <option value="b">أسود</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-chess-flip" class="px-2.5 py-1.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] text-xs text-purple-100 cursor-pointer" title="قلب الرقعة">⇅</button>
+                <button type="button" id="btn-chess-reset" class="px-3 py-1.5 rounded-xl bg-violet-600/45 hover:bg-violet-600/65 text-xs font-bold text-white cursor-pointer">لعبة جديدة</button>
+              </div>
             </div>
-            <span id="chess-status" class="text-xs font-extrabold text-violet-200">دور الأبيض ♔</span>
+
+            <!-- Online Challenge Bar -->
+            <div id="chess-online-bar" class="hidden pt-2 border-t border-white/[0.08] flex flex-wrap items-center gap-2">
+              <select id="chess-opponent-select" class="dark-input flex-1 min-w-[160px] rounded-xl px-3 py-1.5 text-xs">
+                <option value="">اختر طالباً لتحدّيه...</option>
+              </select>
+              <button type="button" id="btn-chess-challenge" class="px-4 py-1.5 rounded-xl bg-emerald-600/45 hover:bg-emerald-600/65 border border-emerald-400/35 text-xs font-extrabold text-white cursor-pointer">إرسال تحدّي ⚔️</button>
+              <button type="button" id="btn-chess-resign" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/30 text-xs font-bold text-rose-100 cursor-pointer">استسلام</button>
+            </div>
           </div>
-          <div id="chess-board" class="grid grid-cols-8 aspect-square w-full max-w-[460px] mx-auto rounded-2xl overflow-hidden border-2 border-violet-400/35 shadow-2xl select-none" dir="ltr"></div>
+
+          <!-- Incoming Challenge Banner -->
+          <div id="chess-incoming-wrap" class="space-y-2"></div>
+
+          <!-- Top Player Clock + Status -->
+          <div class="max-w-[500px] mx-auto flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10">
+            <span id="chess-top-name" class="text-xs font-extrabold text-purple-100">الأسود</span>
+            <span id="chess-top-clock" class="font-mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-black/45 text-white border border-white/10">05:00</span>
+          </div>
+
+          <!-- Board + SVG Arrows Overlay -->
+          <div id="chess-board-wrap" class="relative w-full max-w-[500px] mx-auto aspect-square rounded-2xl overflow-hidden border-2 border-white/15 shadow-2xl select-none" dir="ltr">
+            <div id="chess-board" class="grid grid-cols-8 w-full h-full"></div>
+            <svg id="chess-arrows-svg" viewBox="0 0 800 800" class="absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+          </div>
+
+          <!-- Bottom Player Clock -->
+          <div class="max-w-[500px] mx-auto flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10">
+            <span id="chess-bottom-name" class="text-xs font-extrabold text-white">الأبيض</span>
+            <span id="chess-bottom-clock" class="font-mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-black/45 text-white border border-white/10">05:00</span>
+          </div>
+
+          <div class="max-w-[500px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs px-1">
+            <span id="chess-status" class="font-extrabold text-violet-200">دور الأبيض</span>
+            <span class="text-[11px] text-purple-200/50">كليك يمين: تحديد مربع / سحب لرسم سهم</span>
+          </div>
         </div>
 
         <!-- 2) FOOTBALL AUCTION DRAFT (5v5 or 11v11) -->
@@ -3380,14 +3434,78 @@
     $('btn-snakes-reset')?.addEventListener('click', initSnakes);
     $('snakes-players')?.addEventListener('change', initSnakes);
 
-    // --- D) CHESS (8x8 FULL LEGAL MOVES + CHECK + AI) ---
-    const CHESS_GLYPHS = { K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙', k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
+    // --- D) CHESS (CHESS.COM STYLE: SVG PIECES, 3 THEMES, WOOD SOUND, RIGHT-CLICK ARROWS, 5/10M CLOCK, RANDOM COLOR, ONLINE CHALLENGES) ---
+    const CHESS_THEMES = {
+      green: { light: '#eeeed2', dark: '#769656', coordL: '#769656', coordD: '#eeeed2' },
+      wood:  { light: '#f0d9b5', dark: '#b58863', coordL: '#b58863', coordD: '#f0d9b5' },
+      slate: { light: '#f3f4f6', dark: '#4b5563', coordL: '#4b5563', coordD: '#f3f4f6' }
+    };
+
+    function getChessPieceSvg(piece) {
+      if (!piece) return '';
+      const isW = piece === piece.toUpperCase();
+      const t = piece.toLowerCase();
+      const fill = isW ? '#ffffff' : '#1b1b22';
+      const stroke = isW ? '#1e1e26' : '#f3f4f6';
+      const sw = isW ? '2.2' : '1.4';
+      const shapes = {
+        p: `<circle cx="22.5" cy="14" r="5.5"/><path d="M16 25c0-4 2.8-6.5 6.5-6.5S29 21 29 25c0 2.5-1.5 4.2-3 5l3 8H16l3-8c-1.5-.8-3-2.5-3-5z"/><rect x="13" y="37" width="19" height="4" rx="2"/>`,
+        r: `<path d="M12 10h4v4h4.5v-4h4v4H29v-4h4v9l-3.5 3v11l3.5 4H12l3.5-4V22L12 19V10z"/><rect x="11" y="37" width="23" height="4" rx="2"/>`,
+        n: `<path d="M14 37l1-9c-2-2-3-5-2-9 1-5 5-9 11-10l2-3 2 3c4 1 6 5 6 10 0 6-2 10-4 13l3 5H14z"/><path d="M22 15c1.5 2 1.5 5-1 7"/><circle cx="21" cy="14.5" r="1.2" fill="${stroke}"/><rect x="12" y="37" width="21" height="4" rx="2"/>`,
+        b: `<circle cx="22.5" cy="9" r="2.8"/><path d="M22.5 12c-5 3-7.5 8-6.5 13 1 4 3 6.5 3.5 7.5L15 37h15l-4.5-4.5c.5-1 2.5-3.5 3.5-7.5 1-5-1.5-10-6.5-13z"/><path d="M19 23h7M22.5 19.5v7" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/><rect x="13" y="37" width="19" height="4" rx="2"/>`,
+        q: `<circle cx="9.5" cy="13.5" r="2.5"/><circle cx="16" cy="9.5" r="2.5"/><circle cx="22.5" cy="8" r="2.5"/><circle cx="29" cy="9.5" r="2.5"/><circle cx="35.5" cy="13.5" r="2.5"/><path d="M10.5 16l4 13h16l4-13-6 7-3.5-11-2.5 10-2.5-10-3.5 11-6-7z"/><path d="M14 29h17l-1.5 8h-14L14 29z"/><rect x="12" y="37" width="21" height="4" rx="2"/>`,
+        k: `<path d="M22.5 6v8M18.5 10h8" stroke="${isW ? '#1e1e26' : '#e5e7eb'}" stroke-width="2.6" stroke-linecap="round"/><path d="M15 28c-4-3-6-7-4-11 2-3.5 6.5-3.5 9.5-.5L22.5 19l2-2.5c3-3 7.5-3 9.5.5 2 4 0 8-4 11l-1 9H16l-1-9z"/><path d="M15.5 31.5h14" stroke="${stroke}" stroke-width="1.8"/><rect x="12" y="37" width="21" height="4" rx="2"/>`
+      };
+      return `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] pointer-events-none drop-shadow-[0_2px_2px_rgba(0,0,0,0.28)]" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round">${shapes[t] || ''}</svg>`;
+    }
+
+    function playChessSound(kind = 'move') {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const makeTok = (t, freq, dur, vol = 0.14) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(60, freq * 0.35), t + dur);
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + dur + 0.01);
+        };
+        if (kind === 'capture') {
+          makeTok(now, 240, 0.06, 0.2);
+          makeTok(now + 0.055, 165, 0.09, 0.16);
+        } else if (kind === 'check') {
+          makeTok(now, 320, 0.07, 0.18);
+          makeTok(now + 0.08, 660, 0.14, 0.12);
+        } else {
+          makeTok(now, 290, 0.055, 0.17);
+        }
+      } catch {}
+    }
+
     const CHESS_VAL = { p:1, n:3, b:3, r:5, q:9, k:100 };
-    const chessState = { board: [], turn: 'w', selected: null, legal: [], over: false };
+    const chessState = {
+      board: [], turn: 'w', selected: null, legal: [], over: false,
+      lastMove: null, flipped: false, myColor: 'w',
+      clocks: { w: 300, b: 300 }, clockInt: null,
+      highlights: new Set(), arrows: [], dragArrowFrom: null,
+      onlineGameId: null, unsubOnline: null, unsubChallenges: null,
+      whiteName: 'الأبيض', blackName: 'الأسود'
+    };
+
     const isWhiteP = p => p && p === p.toUpperCase();
     const isColorP = (p, c) => p && (c === 'w' ? isWhiteP(p) : !isWhiteP(p));
     function cloneB(b) { return b.map(r => r.slice()); }
     function inB(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+    function sqKey(r, c) { return `${r},${c}`; }
+    function fmtClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
     function pseudoMoves(b, r, c) {
       const p = b[r][c]; if (!p) return [];
       const col = isWhiteP(p) ? 'w' : 'b';
@@ -3427,6 +3545,7 @@
       }
       return out;
     }
+
     function isInCheck(b, col) {
       let kr = -1, kc = -1;
       const king = col === 'w' ? 'K' : 'k';
@@ -3438,6 +3557,7 @@
       }
       return false;
     }
+
     function applyMove(b, r1, c1, r2, c2) {
       const nb = cloneB(b);
       let p = nb[r1][c1];
@@ -3447,11 +3567,13 @@
       nb[r1][c1] = '';
       return nb;
     }
+
     function legalMovesFor(b, r, c) {
       const p = b[r][c]; if (!p) return [];
       const col = isWhiteP(p) ? 'w' : 'b';
       return pseudoMoves(b, r, c).filter(([r2, c2]) => !isInCheck(applyMove(b, r, c, r2, c2), col));
     }
+
     function allLegalMoves(b, col) {
       const res = [];
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
@@ -3459,6 +3581,60 @@
       }
       return res;
     }
+
+    function startChessClock() {
+      if (chessState.clockInt) clearInterval(chessState.clockInt);
+      chessState.clockInt = setInterval(() => {
+        if (chessState.over) return;
+        const c = chessState.turn;
+        chessState.clocks[c] = Math.max(0, chessState.clocks[c] - 1);
+        updateChessClocksUI();
+        if (chessState.clocks[c] <= 0) {
+          chessState.over = true;
+          clearInterval(chessState.clockInt);
+          const winnerLabel = c === 'w' ? chessState.blackName : chessState.whiteName;
+          $('chess-status').textContent = `⏱️ انتهى الوقت! فاز ${winnerLabel}`;
+          showToast(`انتهى الوقت! فاز ${winnerLabel}`, 'success');
+        }
+      }, 1000);
+    }
+
+    function updateChessClocksUI() {
+      const topIsWhite = chessState.flipped;
+      const topCol = topIsWhite ? 'w' : 'b';
+      const botCol = topIsWhite ? 'b' : 'w';
+      if ($('chess-top-name')) $('chess-top-name').textContent = topIsWhite ? `${chessState.whiteName} (أبيض)` : `${chessState.blackName} (أسود)`;
+      if ($('chess-bottom-name')) $('chess-bottom-name').textContent = topIsWhite ? `${chessState.blackName} (أسود)` : `${chessState.whiteName} (أبيض)`;
+      const tc = $('chess-top-clock'), bc = $('chess-bottom-clock');
+      if (tc) {
+        tc.textContent = fmtClock(chessState.clocks[topCol]);
+        tc.className = `font-mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg border ${chessState.turn === topCol && !chessState.over ? 'bg-emerald-600/35 border-emerald-400/50 text-white' : 'bg-black/45 border-white/10 text-purple-100/75'}`;
+      }
+      if (bc) {
+        bc.textContent = fmtClock(chessState.clocks[botCol]);
+        bc.className = `font-mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg border ${chessState.turn === botCol && !chessState.over ? 'bg-emerald-600/35 border-emerald-400/50 text-white' : 'bg-black/45 border-white/10 text-purple-100/75'}`;
+      }
+    }
+
+    function drawChessArrows() {
+      const svg = $('chess-arrows-svg');
+      if (!svg) return;
+      const toXY = (r, c) => {
+        const dr = chessState.flipped ? 7 - r : r;
+        const dc = chessState.flipped ? 7 - c : c;
+        return [dc * 100 + 50, dr * 100 + 50];
+      };
+      const defs = `<defs><marker id="ch-arr-head" markerWidth="6" markerHeight="6" refX="3.5" refY="3" orient="auto"><polygon points="0 0, 6 3, 0 6" fill="rgba(249,158,11,0.9)"/></marker></defs>`;
+      const lines = chessState.arrows.map(([r1, c1, r2, c2]) => {
+        const [x1, y1] = toXY(r1, c1);
+        const [x2, y2] = toXY(r2, c2);
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+        const ex = x2 - (dx / len) * 26, ey = y2 - (dy / len) * 26;
+        return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="rgba(249,158,11,0.82)" stroke-width="16" stroke-linecap="round" marker-end="url(#ch-arr-head)"/>`;
+      }).join('');
+      svg.innerHTML = defs + lines;
+    }
+
     function evalChessBoard(b) {
       let sc = 0;
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
@@ -3469,79 +3645,149 @@
       }
       return sc;
     }
+
+    async function commitChessMove(r1, c1, r2, c2, syncOnline = true) {
+      const captured = Boolean(chessState.board[r2][c2]);
+      chessState.board = applyMove(chessState.board, r1, c1, r2, c2);
+      chessState.lastMove = [r1, c1, r2, c2];
+      chessState.turn = chessState.turn === 'w' ? 'b' : 'w';
+      chessState.selected = null; chessState.legal = [];
+      chessState.highlights.clear(); chessState.arrows = [];
+      const chk = isInCheck(chessState.board, chessState.turn);
+      playChessSound(chk ? 'check' : (captured ? 'capture' : 'move'));
+      renderChess();
+      const ended = checkChessEnd();
+      if (syncOnline && chessState.onlineGameId && $('chess-mode').value === 'online') {
+        try {
+          await db.collection('chessGames').doc(chessState.onlineGameId).update({
+            boardJson: JSON.stringify(chessState.board),
+            turn: chessState.turn,
+            lastMove: chessState.lastMove,
+            clocks: chessState.clocks,
+            status: ended ? 'finished' : 'active',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch {}
+      }
+      return ended;
+    }
+
     function chessAiMove() {
-      if (chessState.over || chessState.turn !== 'b') return;
-      const moves = allLegalMoves(chessState.board, 'b');
+      const aiCol = chessState.myColor === 'w' ? 'b' : 'w';
+      if (chessState.over || chessState.turn !== aiCol) return;
+      const moves = allLegalMoves(chessState.board, aiCol);
       if (!moves.length) return checkChessEnd();
-      let bestScore = -Infinity, bestMoves = [];
+      let bestScore = aiCol === 'b' ? -Infinity : Infinity, bestMoves = [];
       for (const mv of moves) {
         const nb = applyMove(chessState.board, ...mv);
-        let sc = evalChessBoard(nb) + Math.random() * 0.08;
-        if (isInCheck(nb, 'w')) sc += 0.4;
-        if (sc > bestScore) { bestScore = sc; bestMoves = [mv]; }
+        let sc = evalChessBoard(nb) + (Math.random() - 0.5) * 0.1;
+        if (isInCheck(nb, chessState.myColor)) sc += aiCol === 'b' ? 0.35 : -0.35;
+        if ((aiCol === 'b' && sc > bestScore) || (aiCol === 'w' && sc < bestScore)) { bestScore = sc; bestMoves = [mv]; }
         else if (Math.abs(sc - bestScore) < 0.02) bestMoves.push(mv);
       }
       const chosen = bestMoves[Math.floor(Math.random() * bestMoves.length)];
-      chessState.board = applyMove(chessState.board, ...chosen);
-      chessState.turn = 'w';
-      chessState.selected = null; chessState.legal = [];
-      renderChess();
-      checkChessEnd();
+      commitChessMove(...chosen, false);
     }
+
     function checkChessEnd() {
       const moves = allLegalMoves(chessState.board, chessState.turn);
       const chk = isInCheck(chessState.board, chessState.turn);
       if (!moves.length) {
         chessState.over = true;
+        if (chessState.clockInt) clearInterval(chessState.clockInt);
         $('chess-status').textContent = chk
-          ? `كش ملك! فاز ${chessState.turn === 'w' ? 'الأسود ♚' : 'الأبيض ♔'} 🏆`
+          ? `كش ملك! فاز ${chessState.turn === 'w' ? chessState.blackName : chessState.whiteName} 🏆`
           : 'تعادل (Stalemate)!';
         return true;
       }
-      $('chess-status').textContent = `دور ${chessState.turn === 'w' ? 'الأبيض ♔' : 'الأسود ♚'}${chk ? ' — كش!' : ''}`;
+      $('chess-status').textContent = `دور ${chessState.turn === 'w' ? chessState.whiteName + ' (أبيض)' : chessState.blackName + ' (أسود)'}${chk ? ' — كش!' : ''}`;
+      updateChessClocksUI();
       return false;
     }
+
     function renderChess() {
       const box = $('chess-board');
+      if (!box) return;
+      const theme = CHESS_THEMES[$('chess-theme')?.value || 'green'] || CHESS_THEMES.green;
+      const files = ['a','b','c','d','e','f','g','h'];
       const cells = [];
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      for (let dr = 0; dr < 8; dr++) for (let dc = 0; dc < 8; dc++) {
+        const r = chessState.flipped ? 7 - dr : dr;
+        const c = chessState.flipped ? 7 - dc : dc;
         const light = (r + c) % 2 === 0;
         const p = chessState.board[r][c];
         const isSel = chessState.selected && chessState.selected[0] === r && chessState.selected[1] === c;
+        const isLast = chessState.lastMove && ((chessState.lastMove[0] === r && chessState.lastMove[1] === c) || (chessState.lastMove[2] === r && chessState.lastMove[3] === c));
         const isLeg = chessState.legal.some(([lr, lc]) => lr === r && lc === c);
-        const bg = isSel ? 'bg-amber-400/50' : (light ? 'bg-[#cfc4f7]' : 'bg-[#4c3480]');
-        const txtCol = isWhiteP(p) ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]' : 'text-[#12091f]';
-        cells.push(`<button type="button" data-cr="${r}" data-cc="${c}" class="relative aspect-square flex items-center justify-center text-2xl sm:text-4xl ${bg} ${txtCol} cursor-pointer">
-          ${p ? CHESS_GLYPHS[p] : ''}
-          ${isLeg ? `<span class="absolute w-3 h-3 sm:w-4 sm:h-4 rounded-full ${p ? 'border-2 border-emerald-300 bg-transparent' : 'bg-emerald-300/75'}"></span>` : ''}
-        </button>`);
+        const isHl = chessState.highlights.has(sqKey(r, c));
+        const baseBg = light ? theme.light : theme.dark;
+        const coordCol = light ? theme.coordL : theme.coordD;
+        const overlay = isHl ? 'rgba(239,68,68,0.52)' : (isSel ? 'rgba(250,204,21,0.55)' : (isLast ? 'rgba(250,204,21,0.32)' : 'transparent'));
+        cells.push(`<div data-cr="${r}" data-cc="${c}" style="background:${baseBg}" class="relative aspect-square flex items-center justify-center cursor-pointer">
+          <div style="background:${overlay}" class="absolute inset-0 pointer-events-none"></div>
+          ${dc === 0 ? `<span style="color:${coordCol}" class="absolute top-0.5 left-1 text-[9px] font-bold pointer-events-none">${8 - r}</span>` : ''}
+          ${dr === 7 ? `<span style="color:${coordCol}" class="absolute bottom-0.5 right-1 text-[9px] font-bold pointer-events-none">${files[c]}</span>` : ''}
+          <div class="relative z-10 w-full h-full flex items-center justify-center pointer-events-none">${getChessPieceSvg(p)}</div>
+          ${isLeg ? `<span class="absolute z-10 ${p ? 'inset-1 rounded-full border-[3.5px] border-black/30' : 'w-3.5 h-3.5 rounded-full bg-black/25'} pointer-events-none"></span>` : ''}
+        </div>`);
       }
       box.innerHTML = cells.join('');
-      box.querySelectorAll('[data-cr]').forEach(btn => btn.addEventListener('click', () => {
-        if (chessState.over) return;
-        if ($('chess-mode').value === 'ai' && chessState.turn === 'b') return;
-        const r = Number(btn.dataset.cr), c = Number(btn.dataset.cc);
-        if (chessState.selected && chessState.legal.some(([lr, lc]) => lr === r && lc === c)) {
-          chessState.board = applyMove(chessState.board, chessState.selected[0], chessState.selected[1], r, c);
-          chessState.turn = chessState.turn === 'w' ? 'b' : 'w';
-          chessState.selected = null; chessState.legal = [];
-          renderChess();
-          if (!checkChessEnd() && $('chess-mode').value === 'ai' && chessState.turn === 'b') {
-            setTimeout(chessAiMove, 320);
+      drawChessArrows();
+      updateChessClocksUI();
+
+      box.querySelectorAll('[data-cr]').forEach(el => {
+        el.addEventListener('contextmenu', e => e.preventDefault());
+        el.addEventListener('mousedown', e => {
+          const r = Number(el.dataset.cr), c = Number(el.dataset.cc);
+          if (e.button === 2) {
+            chessState.dragArrowFrom = [r, c];
+            return;
           }
-          return;
-        }
-        if (isColorP(chessState.board[r][c], chessState.turn)) {
-          chessState.selected = [r, c];
-          chessState.legal = legalMovesFor(chessState.board, r, c);
-          renderChess();
-        } else {
-          chessState.selected = null; chessState.legal = []; renderChess();
-        }
-      }));
+          if (e.button !== 0) return;
+          if (chessState.highlights.size || chessState.arrows.length) {
+            chessState.highlights.clear(); chessState.arrows = [];
+          }
+          if (chessState.over) return;
+          const mode = $('chess-mode').value;
+          if (mode === 'ai' && chessState.turn !== chessState.myColor) return;
+          if (mode === 'online' && chessState.turn !== chessState.myColor) return;
+
+          if (chessState.selected && chessState.legal.some(([lr, lc]) => lr === r && lc === c)) {
+            commitChessMove(chessState.selected[0], chessState.selected[1], r, c, mode === 'online').then(ended => {
+              if (!ended && mode === 'ai') setTimeout(chessAiMove, 320);
+            });
+            return;
+          }
+          if (isColorP(chessState.board[r][c], chessState.turn)) {
+            chessState.selected = [r, c];
+            chessState.legal = legalMovesFor(chessState.board, r, c);
+            renderChess();
+          } else {
+            chessState.selected = null; chessState.legal = []; renderChess();
+          }
+        });
+        el.addEventListener('mouseup', e => {
+          if (e.button !== 2 || !chessState.dragArrowFrom) return;
+          const [r1, c1] = chessState.dragArrowFrom;
+          const r2 = Number(el.dataset.cr), c2 = Number(el.dataset.cc);
+          chessState.dragArrowFrom = null;
+          if (r1 === r2 && c1 === c2) {
+            const k = sqKey(r1, c1);
+            if (chessState.highlights.has(k)) chessState.highlights.delete(k);
+            else chessState.highlights.add(k);
+            renderChess();
+          } else {
+            const idx = chessState.arrows.findIndex(a => a[0]===r1 && a[1]===c1 && a[2]===r2 && a[3]===c2);
+            if (idx >= 0) chessState.arrows.splice(idx, 1);
+            else chessState.arrows.push([r1, c1, r2, c2]);
+            drawChessArrows();
+          }
+        });
+      });
     }
-    function initChess() {
-      chessState.board = [
+
+    function baseChessBoard() {
+      return [
         ['r','n','b','q','k','b','n','r'],
         ['p','p','p','p','p','p','p','p'],
         ['','','','','','','',''],
@@ -3551,11 +3797,143 @@
         ['P','P','P','P','P','P','P','P'],
         ['R','N','B','Q','K','B','N','R']
       ];
-      chessState.turn = 'w'; chessState.selected = null; chessState.legal = []; chessState.over = false;
-      $('chess-status').textContent = 'دور الأبيض ♔';
-      renderChess();
     }
-    $('btn-chess-reset')?.addEventListener('click', initChess);
+
+    function populateChessOpponents() {
+      const sel = $('chess-opponent-select');
+      if (!sel) return;
+      const others = allUsers.filter(u => u.uid !== currentUser?.uid);
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">اختر طالباً لتحدّيه...</option>' +
+        others.map(u => `<option value="${escapeHtml(u.uid)}">${escapeHtml(u.name || 'طالب')} (${escapeHtml(u.studentId || '')})</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function initChess() {
+      const mode = $('chess-mode')?.value || 'ai';
+      $('chess-online-bar')?.classList.toggle('hidden', mode !== 'online');
+      $('btn-chess-resign')?.classList.toggle('hidden', !chessState.onlineGameId);
+      populateChessOpponents();
+      if (mode === 'online') {
+        subscribeChessChallenges();
+        if (chessState.onlineGameId) return;
+      }
+      const mins = Number($('chess-time')?.value || 5);
+      const prefCol = $('chess-color')?.value || 'random';
+      const chosenCol = prefCol === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : prefCol;
+      chessState.myColor = mode === '2p' ? 'w' : chosenCol;
+      chessState.flipped = mode === '2p' ? false : (chessState.myColor === 'b');
+      chessState.board = baseChessBoard();
+      chessState.turn = 'w'; chessState.selected = null; chessState.legal = [];
+      chessState.over = false; chessState.lastMove = null;
+      chessState.highlights.clear(); chessState.arrows = [];
+      chessState.clocks = { w: mins * 60, b: mins * 60 };
+      chessState.whiteName = mode === 'ai' ? (chessState.myColor === 'w' ? 'أنت' : 'AI') : 'الأبيض';
+      chessState.blackName = mode === 'ai' ? (chessState.myColor === 'b' ? 'أنت' : 'AI') : 'الأسود';
+      startChessClock();
+      renderChess();
+      checkChessEnd();
+      if (mode === 'ai' && chessState.myColor === 'b') setTimeout(chessAiMove, 450);
+    }
+
+    function subscribeChessChallenges() {
+      if (chessState.unsubChallenges || !currentUser) return;
+      chessState.unsubChallenges = db.collection('chessGames')
+        .where('players', 'array-contains', currentUser.uid)
+        .onSnapshot(snap => {
+          const wrap = $('chess-incoming-wrap');
+          const pending = [];
+          snap.docs.forEach(d => {
+            const g = { id: d.id, ...d.data() };
+            if (g.status === 'pending' && g.toUid === currentUser.uid) pending.push(g);
+            if (g.status === 'active' && chessState.onlineGameId === g.id) {
+              try { chessState.board = JSON.parse(g.boardJson); } catch {}
+              chessState.turn = g.turn || 'w';
+              chessState.lastMove = g.lastMove || null;
+              if (g.clocks) chessState.clocks = g.clocks;
+              chessState.myColor = g.whiteUid === currentUser.uid ? 'w' : 'b';
+              chessState.flipped = chessState.myColor === 'b';
+              chessState.whiteName = g.whiteName || 'الأبيض';
+              chessState.blackName = g.blackName || 'الأسود';
+              renderChess(); checkChessEnd();
+            }
+            if (g.status === 'active' && !chessState.onlineGameId && g.fromUid === currentUser.uid) {
+              chessState.onlineGameId = g.id;
+              $('chess-mode').value = 'online';
+              $('chess-online-bar').classList.remove('hidden');
+              $('btn-chess-resign').classList.remove('hidden');
+              chessState.over = false;
+              startChessClock();
+              showToast('تم قبول تحدّي الشطرنج! بدأت المباراة ♟️', 'success');
+            }
+          });
+          if (wrap) {
+            wrap.innerHTML = pending.map(g => `<div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-white">⚔️ تحدّي شطرنج من <strong>${escapeHtml(g.fromName || 'طالب')}</strong> (${g.minutes || 5} دقائق)</span>
+              <div class="flex gap-1.5">
+                <button type="button" data-ch-acc="${g.id}" class="px-3 py-1 rounded-lg bg-emerald-600/50 text-white font-bold cursor-pointer">قبول ✓</button>
+                <button type="button" data-ch-dec="${g.id}" class="px-3 py-1 rounded-lg bg-rose-500/25 text-rose-200 font-bold cursor-pointer">رفض ✗</button>
+              </div>
+            </div>`).join('');
+            wrap.querySelectorAll('[data-ch-acc]').forEach(b => b.addEventListener('click', async () => {
+              const g = pending.find(x => x.id === b.dataset.chAcc); if (!g) return;
+              const randWhite = Math.random() < 0.5;
+              const whiteUid = randWhite ? g.fromUid : currentUser.uid;
+              const blackUid = randWhite ? currentUser.uid : g.fromUid;
+              const whiteName = randWhite ? g.fromName : currentUser.name;
+              const blackName = randWhite ? currentUser.name : g.fromName;
+              const secs = (Number(g.minutes) || 5) * 60;
+              await db.collection('chessGames').doc(g.id).update({
+                status: 'active', whiteUid, blackUid, whiteName, blackName,
+                boardJson: JSON.stringify(baseChessBoard()), turn: 'w',
+                clocks: { w: secs, b: secs }, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              });
+              chessState.onlineGameId = g.id;
+              chessState.over = false;
+              $('chess-online-bar').classList.remove('hidden');
+              $('btn-chess-resign').classList.remove('hidden');
+              startChessClock();
+            }));
+            wrap.querySelectorAll('[data-ch-dec]').forEach(b => b.addEventListener('click', async () => {
+              try { await db.collection('chessGames').doc(b.dataset.chDec).update({ status: 'declined' }); } catch {}
+            }));
+          }
+        }, () => {});
+    }
+
+    $('btn-chess-challenge')?.addEventListener('click', async () => {
+      const toUid = $('chess-opponent-select')?.value;
+      if (!toUid) return showToast('اختر طالباً أولاً', 'error');
+      const peer = allUsers.find(u => u.uid === toUid);
+      const minutes = Number($('chess-time')?.value || 5);
+      try {
+        await db.collection('chessGames').add({
+          players: [currentUser.uid, toUid],
+          fromUid: currentUser.uid, fromName: currentUser.name || 'طالب',
+          toUid, toName: peer?.name || 'طالب',
+          minutes, status: 'pending',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast(`تم إرسال تحدّي الشطرنج (${minutes} د) إلى ${peer?.name || 'الطالب'}`, 'success');
+      } catch {
+        showToast('أضف قاعدة chessGames في Firestore لتفعيل التحدّي الأونلاين', 'error');
+      }
+    });
+    $('btn-chess-resign')?.addEventListener('click', async () => {
+      if (!chessState.onlineGameId) return;
+      chessState.over = true;
+      if (chessState.clockInt) clearInterval(chessState.clockInt);
+      try { await db.collection('chessGames').doc(chessState.onlineGameId).update({ status: 'resigned' }); } catch {}
+      chessState.onlineGameId = null;
+      $('btn-chess-resign').classList.add('hidden');
+      $('chess-status').textContent = 'استسلمت — انتهت المباراة';
+    });
+    $('btn-chess-reset')?.addEventListener('click', () => { chessState.onlineGameId = null; initChess(); });
+    $('btn-chess-flip')?.addEventListener('click', () => { chessState.flipped = !chessState.flipped; renderChess(); });
+    $('chess-theme')?.addEventListener('change', renderChess);
+    $('chess-mode')?.addEventListener('change', () => { chessState.onlineGameId = null; initChess(); });
+    $('chess-time')?.addEventListener('change', () => { if (!chessState.onlineGameId) initChess(); });
+    $('chess-color')?.addEventListener('change', () => { if (!chessState.onlineGameId) initChess(); });
 
     // --- E) FOOTBALL AUCTION DRAFT (5v5 OR 11v11 + AI WINNER JUDGE) ---
     const FOOTBALL_POOL = [
