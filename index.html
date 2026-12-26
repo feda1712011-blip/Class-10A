@@ -97,6 +97,15 @@
     @keyframes capFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
     #boot-splash { transition: opacity 0.35s ease, visibility 0.35s ease; }
     #boot-splash.boot-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-22deg) scale(1.12); }
+      50% { transform: rotate(28deg) scale(0.95); }
+      75% { transform: rotate(-16deg) scale(1.1); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-rolling { animation: diceTumble 0.55s ease-in-out; }
   </style>
 </head>
 <body class="antialiased selection:bg-violet-500/40 selection:text-white">
@@ -534,7 +543,7 @@
           </button>
 
           <button type="button" data-open-game="snakes" class="text-right p-5 rounded-3xl bg-white/[0.04] hover:bg-amber-600/18 border border-white/10 hover:border-amber-400/40 transition cursor-pointer space-y-2">
-            <div class="text-3xl">🐍</div>
+            <img src="data:image/jpeg;base64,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" alt="السلم والحية" class="w-14 h-14 rounded-2xl object-cover border border-amber-400/40 shadow-lg" />
             <h3 class="text-base font-extrabold text-white">السلم والحية</h3>
             <p class="text-xs text-purple-200/65">رقعة 100 مربع كاملة من 2 إلى 4 لاعبين مع نرد وسلالم وحيات.</p>
           </button>
@@ -680,22 +689,56 @@
           <div id="auc-result-box" class="hidden p-5 rounded-3xl bg-white/[0.05] border border-amber-400/35 text-center space-y-2"></div>
         </div>
 
-        <!-- 3) SNAKES & LADDERS -->
-        <div id="game-snakes" class="hidden max-w-2xl mx-auto space-y-3">
-          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <select id="snakes-players" class="dark-input rounded-xl px-3 py-1.5 text-xs">
-                <option value="2">لاعبين (2)</option>
-                <option value="3">3 لاعبين</option>
-                <option value="4">4 لاعبين</option>
-              </select>
-              <button type="button" id="btn-snakes-roll" class="px-4 py-1.5 rounded-xl bg-amber-500/35 hover:bg-amber-500/55 border border-amber-400/40 text-xs font-extrabold text-white cursor-pointer">ارمِ النرد 🎲</button>
-              <button type="button" id="btn-snakes-reset" class="px-3 py-1.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] text-xs font-bold text-purple-100 cursor-pointer">إعادة</button>
+        <!-- 3) SNAKES & LADDERS (DARK PURPLE THEME + DRAWN SVG SNAKES/LADDERS + PURPLE DICE + 1-4 / AI / ONLINE) -->
+        <div id="game-snakes" class="hidden max-w-4xl mx-auto space-y-3">
+          <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="snakes-mode" class="dark-input rounded-xl px-2.5 py-1.5 text-xs">
+                  <option value="ai">ضد AI (1 + بوت)</option>
+                  <option value="solo">لاعب واحد (1)</option>
+                  <option value="local">محلي (نفس الجهاز)</option>
+                  <option value="online">أونلاين (تحدّي طالب)</option>
+                </select>
+                <select id="snakes-players" class="dark-input rounded-xl px-2.5 py-1.5 text-xs">
+                  <option value="2">2 لاعبين</option>
+                  <option value="3">3 لاعبين</option>
+                  <option value="4">4 لاعبين</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="snakes-status" class="text-xs font-extrabold text-amber-200">دور اللاعب 1</span>
+                <button type="button" id="btn-snakes-reset" class="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-xs font-bold text-purple-100 cursor-pointer">لعبة جديدة</button>
+              </div>
             </div>
-            <span id="snakes-status" class="text-xs font-extrabold text-amber-200">دور اللاعب 1</span>
+            <div id="snakes-online-bar" class="hidden pt-2 border-t border-white/[0.08] flex flex-wrap items-center gap-2">
+              <select id="snakes-opponent-select" class="dark-input flex-1 min-w-[150px] rounded-xl px-3 py-1.5 text-xs">
+                <option value="">اختر طالباً لتحدّيه...</option>
+              </select>
+              <button type="button" id="btn-snakes-challenge" class="px-4 py-1.5 rounded-xl bg-emerald-600/45 hover:bg-emerald-600/65 border border-emerald-400/35 text-xs font-extrabold text-white cursor-pointer">إرسال تحدّي ⚔️</button>
+            </div>
           </div>
-          <div id="snakes-board" class="grid grid-cols-10 gap-0.5 w-full max-w-[480px] mx-auto p-1.5 rounded-2xl bg-black/40 border border-white/10 select-none" dir="ltr"></div>
-          <p class="text-[11px] text-center text-purple-200/60">🪜 سلم يصعدك للأعلى · 🐍 حية تنزلك للأسفل · أول من يصل 100 يفوز!</p>
+
+          <div id="snakes-incoming-wrap" class="space-y-2"></div>
+
+          <div class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-5">
+            <!-- Board (Right in RTL) -->
+            <div class="relative w-full max-w-[520px] aspect-square rounded-3xl overflow-hidden border-2 border-violet-400/40 shadow-[0_0_45px_rgba(124,58,237,0.3)] bg-[#140b2b] select-none" dir="ltr">
+              <div id="snakes-board" class="grid grid-cols-10 w-full h-full"></div>
+              <svg id="snakes-svg-layer" viewBox="0 0 1000 1000" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+              <div id="snakes-tokens-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+            </div>
+
+            <!-- Clickable Glowing Purple Dice Panel (Left in RTL) -->
+            <div class="w-full lg:w-56 p-5 rounded-3xl bg-white/[0.04] border border-violet-400/25 flex flex-col items-center gap-4 text-center shrink-0">
+              <p class="text-xs font-extrabold text-violet-200">اضغط على النرد للرمي</p>
+              <button type="button" id="btn-snakes-roll" class="relative w-28 h-28 rounded-3xl bg-gradient-to-br from-violet-500 via-purple-600 to-fuchsia-700 border-2 border-violet-200/70 shadow-[0_12px_35px_rgba(139,92,246,0.55),inset_0_2px_8px_rgba(255,255,255,0.35)] hover:scale-105 active:scale-95 transition flex items-center justify-center cursor-pointer" title="ارمِ النرد">
+                <svg id="snakes-dice-svg" viewBox="0 0 100 100" class="w-20 h-20"></svg>
+              </button>
+              <p id="snakes-last-roll" class="text-xs font-bold text-purple-100/90 min-h-[32px]">جاهز للانطلاق إلى 100!</p>
+              <div id="snakes-players-list" class="w-full space-y-1.5 text-xs"></div>
+            </div>
+          </div>
         </div>
 
         <!-- 4) XO (TIC-TAC-TOE: AI + 2P + ONLINE CLASSMATES) -->
@@ -3535,69 +3578,375 @@
     $('btn-xo-reset')?.addEventListener('click', initXO);
     $('xo-mode')?.addEventListener('change', () => { xoState.onlineGameId = null; initXO(); });
 
-    // --- C) SNAKES & LADDERS ---
-    const SNAKES_MAP = { 98: 78, 95: 75, 93: 73, 87: 24, 64: 60, 62: 19, 54: 34, 47: 26, 16: 6 };
-    const LADDERS_MAP = { 2: 38, 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 99 };
-    const SNAKES_COLORS = ['bg-violet-400', 'bg-emerald-400', 'bg-amber-400', 'bg-rose-400'];
-    const snakesState = { built: false, pos: [1, 1, 1, 1], count: 2, turn: 0, over: false };
-    function initSnakes() {
-      snakesState.built = true;
-      snakesState.count = Number($('snakes-players').value || 2);
-      snakesState.pos = [1, 1, 1, 1];
-      snakesState.turn = 0;
-      snakesState.over = false;
-      $('snakes-status').textContent = 'دور اللاعب 1';
-      renderSnakes();
+    // --- C) SNAKES & LADDERS (DRAWN SVG BOARD + PURPLE DICE + AUDIO + 1-4 / AI / ONLINE) ---
+    const SNAKES_MAP = { 98: 79, 95: 74, 92: 68, 87: 36, 62: 19, 54: 34, 47: 26, 17: 7 };
+    const LADDERS_MAP = { 4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 51: 67, 63: 81, 71: 91 };
+    const SNAKE_TOKEN_COLORS = [
+      { bg: '#a78bfa', ring: '#ede9fe', label: 'بنفسجي' },
+      { bg: '#34d399', ring: '#d1fae5', label: 'أخضر' },
+      { bg: '#fbbf24', ring: '#fef3c7', label: 'ذهبي' },
+      { bg: '#fb7185', ring: '#ffe4e6', label: 'وردي' }
+    ];
+    const snakesState = {
+      built: false, pos: [1, 1, 1, 1], count: 2, turn: 0, over: false,
+      rolling: false, lastDice: 6, names: ['اللاعب 1', 'اللاعب 2', 'اللاعب 3', 'اللاعب 4'],
+      isBot: [false, false, false, false],
+      onlineGameId: null, myIndex: 0, unsubOnline: null
+    };
+
+    function sqToCenterXY(sq) {
+      const n = Math.max(1, Math.min(100, sq));
+      const rowFromBottom = Math.floor((n - 1) / 10);
+      const colRaw = (n - 1) % 10;
+      const col = (rowFromBottom % 2 === 0) ? colRaw : (9 - colRaw);
+      const rowFromTop = 9 - rowFromBottom;
+      return [col * 100 + 50, rowFromTop * 100 + 50];
     }
+
+    function renderDiceFace(val) {
+      const svg = $('snakes-dice-svg');
+      if (!svg) return;
+      const pips = {
+        1: [[50,50]],
+        2: [[26,26],[74,74]],
+        3: [[26,26],[50,50],[74,74]],
+        4: [[26,26],[74,26],[26,74],[74,74]],
+        5: [[26,26],[74,26],[50,50],[26,74],[74,74]],
+        6: [[26,22],[74,22],[26,50],[74,50],[26,78],[74,78]]
+      };
+      svg.innerHTML = (pips[val] || pips[6]).map(([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="10.5" fill="#ffffff" />`
+      ).join('');
+    }
+
+    function playDiceRollSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const times = [0, 0.06, 0.13, 0.21, 0.30, 0.40, 0.50];
+        times.forEach((dt, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          const freq = 340 + Math.random() * 190 - idx * 18;
+          osc.frequency.setValueAtTime(freq, now + dt);
+          osc.frequency.exponentialRampToValueAtTime(95, now + dt + 0.045);
+          const vol = Math.max(0.05, 0.16 - idx * 0.015);
+          g.gain.setValueAtTime(vol, now + dt);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.05);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now + dt); osc.stop(now + dt + 0.055);
+        });
+      } catch {}
+    }
+
+    function drawSnakesAndLaddersSvg() {
+      const svg = $('snakes-svg-layer');
+      if (!svg) return;
+      let parts = '';
+
+      // Ladders (warm glowing golden/wooden twin rails + rungs)
+      Object.entries(LADDERS_MAP).forEach(([fromS, toS]) => {
+        const [x1, y1] = sqToCenterXY(Number(fromS));
+        const [x2, y2] = sqToCenterXY(Number(toS));
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = (-dy / len) * 14, ny = (dx / len) * 14;
+        parts += `<g opacity="0.92">`;
+        parts += `<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="#451a03" stroke-width="11" stroke-linecap="round"/>`;
+        parts += `<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="#fbbf24" stroke-width="6.5" stroke-linecap="round"/>`;
+        parts += `<line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke="#451a03" stroke-width="11" stroke-linecap="round"/>`;
+        parts += `<line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke="#fbbf24" stroke-width="6.5" stroke-linecap="round"/>`;
+        const steps = Math.max(3, Math.floor(len / 48));
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const rx = x1 + dx * t, ry = y1 + dy * t;
+          parts += `<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>`;
+        }
+        parts += `</g>`;
+      });
+
+      // Snakes (curvy wavy body + head + eyes + forked tongue)
+      const snakeColors = [
+        ['#10b981', '#065f46'], ['#ec4899', '#831843'], ['#22d3ee', '#155e75'],
+        ['#a855f7', '#581c87'], ['#f97316', '#7c2d12'], ['#84cc16', '#3f6212']
+      ];
+      Object.entries(SNAKES_MAP).forEach(([headS, tailS], idx) => {
+        const [x1, y1] = sqToCenterXY(Number(headS));
+        const [x2, y2] = sqToCenterXY(Number(tailS));
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const c1x = x1 + dx * 0.30 + nx * 42, c1y = y1 + dy * 0.30 + ny * 42;
+        const c2x = x1 + dx * 0.70 - nx * 42, c2y = y1 + dy * 0.70 - ny * 42;
+        const [colMain, colDark] = snakeColors[idx % snakeColors.length];
+        const dPath = `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`;
+        parts += `<g opacity="0.93">`;
+        parts += `<path d="${dPath}" fill="none" stroke="${colDark}" stroke-width="24" stroke-linecap="round"/>`;
+        parts += `<path d="${dPath}" fill="none" stroke="${colMain}" stroke-width="15" stroke-linecap="round"/>`;
+        parts += `<path d="${dPath}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4" stroke-dasharray="10 18" stroke-linecap="round"/>`;
+        parts += `<path d="M ${x1} ${y1-10} L ${x1-6} ${y1-26} M ${x1} ${y1-10} L ${x1+6} ${y1-26}" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>`;
+        parts += `<circle cx="${x1}" cy="${y1}" r="16" fill="${colMain}" stroke="${colDark}" stroke-width="4"/>`;
+        parts += `<circle cx="${x1-6}" cy="${y1-5}" r="3.8" fill="#ffffff"/><circle cx="${x1-6}" cy="${y1-5}" r="1.8" fill="#000000"/>`;
+        parts += `<circle cx="${x1+6}" cy="${y1-5}" r="3.8" fill="#ffffff"/><circle cx="${x1+6}" cy="${y1-5}" r="1.8" fill="#000000"/>`;
+        parts += `</g>`;
+      });
+
+      svg.innerHTML = parts;
+    }
+
+    function renderSnakesTokens() {
+      const layer = $('snakes-tokens-layer');
+      if (!layer) return;
+      const offsets = [[-16,-14],[16,-14],[-16,14],[16,14]];
+      let htmlTokens = '';
+      for (let p = 0; p < snakesState.count; p++) {
+        const [cx, cy] = sqToCenterXY(snakesState.pos[p]);
+        const [ox, oy] = offsets[p] || [0, 0];
+        const col = SNAKE_TOKEN_COLORS[p];
+        htmlTokens += `<div style="left:${(cx + ox)/10}%; top:${(cy + oy)/10}%; background:${col.bg}; border-color:${col.ring};" class="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 shadow-[0_3px_10px_rgba(0,0,0,0.65)] transition-all duration-300 flex items-center justify-center text-[9px] font-extrabold text-black">${p+1}</div>`;
+      }
+      layer.innerHTML = htmlTokens;
+    }
+
+    function renderSnakesPlayersList() {
+      const box = $('snakes-players-list');
+      if (!box) return;
+      box.innerHTML = Array.from({ length: snakesState.count }, (_, p) => {
+        const active = p === snakesState.turn && !snakesState.over;
+        const col = SNAKE_TOKEN_COLORS[p];
+        return `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border ${active ? 'bg-violet-600/30 border-violet-300/60' : 'bg-white/[0.03] border-white/[0.07]'}">
+          <span class="flex items-center gap-1.5 font-bold text-white truncate">
+            <span style="background:${col.bg}" class="w-3 h-3 rounded-full shrink-0"></span>
+            <span class="truncate">${escapeHtml(snakesState.names[p])}</span>
+          </span>
+          <span class="font-mono font-extrabold text-purple-200">${snakesState.pos[p]}</span>
+        </div>`;
+      }).join('');
+    }
+
     function renderSnakes() {
       const box = $('snakes-board');
+      if (!box) return;
       const cells = [];
       for (let r = 9; r >= 0; r--) {
         const nums = Array.from({ length: 10 }, (_, c) => r * 10 + c + 1);
         if (r % 2 === 1) nums.reverse();
         cells.push(...nums);
       }
-      box.innerHTML = cells.map(n => {
-        const tokens = [];
-        for (let p = 0; p < snakesState.count; p++) if (snakesState.pos[p] === n) tokens.push(`<span class="w-3 h-3 rounded-full ${SNAKES_COLORS[p]} border border-black inline-block"></span>`);
-        const isSnake = SNAKES_MAP[n];
-        const isLadder = LADDERS_MAP[n];
-        const bg = isLadder ? 'bg-emerald-500/20 border-emerald-400/30' : (isSnake ? 'bg-rose-500/20 border-rose-400/30' : 'bg-white/[0.04] border-white/[0.06]');
-        return `<div class="aspect-square rounded border ${bg} flex flex-col items-center justify-between p-0.5 text-[9px] font-bold text-purple-100/80">
-          <span>${n}${isLadder ? '🪜' : (isSnake ? '🐍' : '')}</span>
-          <div class="flex gap-0.5 flex-wrap justify-center">${tokens.join('')}</div>
-        </div>`;
+      box.innerHTML = cells.map((n, idx) => {
+        const rIdx = Math.floor(idx / 10);
+        const cIdx = idx % 10;
+        const isLight = (rIdx + cIdx) % 2 === 0;
+        const bg = n === 100 ? 'bg-amber-500/30' : (isLight ? 'bg-[#311c5e]' : 'bg-[#1a0e36]');
+        return `<div class="aspect-square ${bg} border border-violet-300/10 flex items-start justify-start p-1 text-[10px] sm:text-xs font-extrabold ${n === 100 ? 'text-amber-200' : 'text-purple-100/75'}">${n === 100 ? '🏆' : n}</div>`;
       }).join('');
+      drawSnakesAndLaddersSvg();
+      renderSnakesTokens();
+      renderSnakesPlayersList();
+      renderDiceFace(snakesState.lastDice);
     }
-    $('btn-snakes-roll')?.addEventListener('click', () => {
+
+    function populateSnakesOpponents() {
+      const sel = $('snakes-opponent-select');
+      if (!sel) return;
+      const others = allUsers.filter(u => u.uid !== currentUser?.uid);
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">اختر طالباً لتحدّيه...</option>' +
+        others.map(u => `<option value="${escapeHtml(u.uid)}">${escapeHtml(u.name || 'طالب')} (${escapeHtml(u.studentId || '')})</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    async function performSnakesRoll(forcedVal = null) {
+      if (snakesState.rolling) return;
       if (snakesState.over) return initSnakes();
-      const roll = 1 + Math.floor(Math.random() * 6);
+      const mode = $('snakes-mode').value;
+      if (mode === 'online' && forcedVal === null) {
+        if (!snakesState.onlineGameId) return showToast('ابعت أو اقبل تحدّي أولاً', 'error');
+        if (snakesState.turn !== snakesState.myIndex) return showToast('مش دورك هسا!', 'info');
+      }
+      snakesState.rolling = true;
+      const diceBtn = $('btn-snakes-roll');
+      diceBtn?.classList.remove('dice-rolling');
+      void diceBtn?.offsetWidth;
+      diceBtn?.classList.add('dice-rolling');
+      playDiceRollSound();
+
+      const finalRoll = forcedVal !== null ? forcedVal : (1 + Math.floor(Math.random() * 6));
+      let ticks = 0;
+      const spin = setInterval(() => {
+        renderDiceFace(1 + Math.floor(Math.random() * 6));
+        ticks++;
+        if (ticks >= 7) {
+          clearInterval(spin);
+          snakesState.lastDice = finalRoll;
+          renderDiceFace(finalRoll);
+          applySnakesMove(finalRoll, mode === 'online' && forcedVal === null);
+          snakesState.rolling = false;
+        }
+      }, 70);
+    }
+
+    async function applySnakesMove(roll, syncOnline = false) {
       const p = snakesState.turn;
       let next = snakesState.pos[p] + roll;
-      let note = `اللاعب ${p + 1} رمى ${roll}`;
+      let note = `${snakesState.names[p]} رمى ${roll}`;
       if (next > 100) {
         next = snakesState.pos[p];
         note += ' (تجاوز 100)';
       } else if (LADDERS_MAP[next]) {
-        note += ` · 🪜 سلم من ${next} ← ${LADDERS_MAP[next]}`;
+        note += ` · 🪜 سلم ${next} ← ${LADDERS_MAP[next]}`;
         next = LADDERS_MAP[next];
       } else if (SNAKES_MAP[next]) {
-        note += ` · 🐍 حية من ${next} ← ${SNAKES_MAP[next]}`;
+        note += ` · 🐍 حية ${next} ← ${SNAKES_MAP[next]}`;
         next = SNAKES_MAP[next];
       }
       snakesState.pos[p] = next;
       if (next === 100) {
         snakesState.over = true;
-        $('snakes-status').textContent = `🏆 اللاعب ${p + 1} فاز!`;
-        showToast(`مبروك! اللاعب ${p + 1} فاز بالسلم والحية 🎉`, 'success');
+        $('snakes-status').textContent = `🏆 فاز ${snakesState.names[p]}!`;
+        $('snakes-last-roll').textContent = `${note} · مبروك الفوز! 🎉`;
+        showToast(`فاز ${snakesState.names[p]} بالسلم والحية!`, 'success');
       } else {
         snakesState.turn = (p + 1) % snakesState.count;
-        $('snakes-status').textContent = `${note} · دور اللاعب ${snakesState.turn + 1}`;
+        $('snakes-status').textContent = `دور ${snakesState.names[snakesState.turn]}`;
+        $('snakes-last-roll').textContent = note;
       }
+      renderSnakesTokens();
+      renderSnakesPlayersList();
+
+      if (syncOnline && snakesState.onlineGameId) {
+        try {
+          await db.collection('chessGames').doc(snakesState.onlineGameId).update({
+            pos: snakesState.pos, turn: snakesState.turn, lastDice: roll,
+            lastNote: note, over: snakesState.over,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch {}
+      }
+
+      if (!snakesState.over && snakesState.isBot[snakesState.turn]) {
+        setTimeout(() => performSnakesRoll(), 700);
+      }
+    }
+
+    function subscribeSnakesOnline() {
+      if (snakesState.unsubOnline || !currentUser) return;
+      snakesState.unsubOnline = db.collection('chessGames')
+        .where('players', 'array-contains', currentUser.uid)
+        .onSnapshot(snap => {
+          const wrap = $('snakes-incoming-wrap');
+          const pending = [];
+          snap.docs.forEach(d => {
+            const g = { id: d.id, ...d.data() };
+            if (g.gameType !== 'snakes') return;
+            if (g.status === 'pending' && g.toUid === currentUser.uid) pending.push(g);
+            if (g.status === 'active' && snakesState.onlineGameId === g.id) {
+              snakesState.pos = g.pos || [1, 1, 1, 1];
+              snakesState.count = 2;
+              snakesState.turn = g.turn || 0;
+              snakesState.over = Boolean(g.over);
+              snakesState.lastDice = g.lastDice || 6;
+              snakesState.names = [g.p1Name || 'لاعب 1', g.p2Name || 'لاعب 2', 'لاعب 3', 'لاعب 4'];
+              snakesState.isBot = [false, false, false, false];
+              snakesState.myIndex = g.p1Uid === currentUser.uid ? 0 : 1;
+              if (g.lastNote) $('snakes-last-roll').textContent = g.lastNote;
+              $('snakes-status').textContent = snakesState.over ? `انتهت اللعبة` : `دور ${snakesState.names[snakesState.turn]}`;
+              renderDiceFace(snakesState.lastDice);
+              renderSnakesTokens();
+              renderSnakesPlayersList();
+            }
+            if (g.status === 'active' && !snakesState.onlineGameId && g.fromUid === currentUser.uid) {
+              snakesState.onlineGameId = g.id;
+              $('snakes-mode').value = 'online';
+              $('snakes-online-bar').classList.remove('hidden');
+              showToast('تم قبول تحدّي السلم والحية! 🎲', 'success');
+            }
+          });
+          if (wrap) {
+            wrap.innerHTML = pending.map(g => `<div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-white">⚔️ تحدّي السلم والحية من <strong>${escapeHtml(g.fromName || 'طالب')}</strong></span>
+              <div class="flex gap-1.5">
+                <button type="button" data-sn-acc="${g.id}" class="px-3 py-1 rounded-lg bg-emerald-600/50 text-white font-bold cursor-pointer">قبول ✓</button>
+                <button type="button" data-sn-dec="${g.id}" class="px-3 py-1 rounded-lg bg-rose-500/25 text-rose-200 font-bold cursor-pointer">رفض ✗</button>
+              </div>
+            </div>`).join('');
+            wrap.querySelectorAll('[data-sn-acc]').forEach(b => b.addEventListener('click', async () => {
+              const g = pending.find(x => x.id === b.dataset.snAcc); if (!g) return;
+              await db.collection('chessGames').doc(g.id).update({
+                status: 'active', p1Uid: g.fromUid, p2Uid: currentUser.uid,
+                p1Name: g.fromName, p2Name: currentUser.name,
+                pos: [1, 1, 1, 1], turn: 0, lastDice: 6, lastNote: 'بدأت اللعبة!', over: false,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              });
+              snakesState.onlineGameId = g.id;
+              $('snakes-mode').value = 'online';
+              $('snakes-online-bar').classList.remove('hidden');
+            }));
+            wrap.querySelectorAll('[data-sn-dec]').forEach(b => b.addEventListener('click', async () => {
+              try { await db.collection('chessGames').doc(b.dataset.snDec).update({ status: 'declined' }); } catch {}
+            }));
+          }
+        }, () => {});
+    }
+
+    function initSnakes() {
+      snakesState.built = true;
+      const mode = $('snakes-mode')?.value || 'ai';
+      $('snakes-online-bar')?.classList.toggle('hidden', mode !== 'online');
+      $('snakes-players')?.classList.toggle('hidden', mode === 'solo' || mode === 'online');
+      populateSnakesOpponents();
+      if (mode === 'online') {
+        subscribeSnakesOnline();
+        if (!snakesState.onlineGameId) {
+          snakesState.count = 2; snakesState.pos = [1, 1, 1, 1]; snakesState.turn = 0; snakesState.over = false;
+          renderSnakes();
+        }
+        return;
+      }
+      const pCount = mode === 'solo' ? 1 : Number($('snakes-players')?.value || 2);
+      snakesState.count = pCount;
+      snakesState.pos = [1, 1, 1, 1];
+      snakesState.turn = 0;
+      snakesState.over = false;
+      snakesState.lastDice = 6;
+      if (mode === 'solo') {
+        snakesState.names = [currentUser?.name || 'أنت', '', '', ''];
+        snakesState.isBot = [false, false, false, false];
+      } else if (mode === 'ai') {
+        snakesState.names = [currentUser?.name || 'أنت', 'AI بوت 1', 'AI بوت 2', 'AI بوت 3'];
+        snakesState.isBot = [false, true, true, true];
+      } else {
+        snakesState.names = ['اللاعب 1', 'اللاعب 2', 'اللاعب 3', 'اللاعب 4'];
+        snakesState.isBot = [false, false, false, false];
+      }
+      $('snakes-status').textContent = `دور ${snakesState.names[0]}`;
+      $('snakes-last-roll').textContent = 'اضغط النرد للبدء!';
       renderSnakes();
+    }
+
+    $('btn-snakes-challenge')?.addEventListener('click', async () => {
+      const toUid = $('snakes-opponent-select')?.value;
+      if (!toUid) return showToast('اختر طالباً أولاً', 'error');
+      const peer = allUsers.find(u => u.uid === toUid);
+      try {
+        await db.collection('chessGames').add({
+          gameType: 'snakes',
+          players: [currentUser.uid, toUid],
+          fromUid: currentUser.uid, fromName: currentUser.name || 'طالب',
+          toUid, toName: peer?.name || 'طالب',
+          status: 'pending',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast(`تم إرسال تحدّي السلم والحية إلى ${peer?.name || 'الطالب'}`, 'success');
+      } catch {
+        showToast('تعذّر إرسال التحدّي', 'error');
+      }
     });
-    $('btn-snakes-reset')?.addEventListener('click', initSnakes);
+    $('btn-snakes-roll')?.addEventListener('click', () => performSnakesRoll());
+    $('btn-snakes-reset')?.addEventListener('click', () => { snakesState.onlineGameId = null; initSnakes(); });
     $('snakes-players')?.addEventListener('change', initSnakes);
+    $('snakes-mode')?.addEventListener('change', () => { snakesState.onlineGameId = null; initSnakes(); });
 
     // --- D) CHESS (CHESS.COM STYLE: SVG PIECES, 3 THEMES, WOOD SOUND, RIGHT-CLICK ARROWS, 5/10M CLOCK, RANDOM COLOR, ONLINE CHALLENGES) ---
     const CHESS_THEMES = {
@@ -4010,7 +4359,7 @@
           const pending = [];
           snap.docs.forEach(d => {
             const g = { id: d.id, ...d.data() };
-            if (g.gameType === 'xo') return;
+            if (g.gameType && g.gameType !== 'chess') return;
             if (g.status === 'pending' && g.toUid === currentUser.uid) pending.push(g);
             if (g.status === 'active' && chessState.onlineGameId === g.id) {
               try { chessState.board = JSON.parse(g.boardJson); } catch {}
