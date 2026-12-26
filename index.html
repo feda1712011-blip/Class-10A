@@ -340,6 +340,9 @@
                 <button type="button" id="btn-start-rec" title="تسجيل رسالة صوتية" class="shrink-0 w-10 h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center cursor-pointer text-purple-200 transition">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
                 </button>
+                <button type="button" id="btn-open-poll" title="نشر تصويت أو سؤال اختياري (للأستاذ)" class="hidden shrink-0 w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 flex items-center justify-center cursor-pointer text-amber-200 transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                </button>
                 <input id="chat-text-input" type="text" placeholder="اكتب رسالتك..." class="dark-input flex-1 rounded-xl px-4 py-2.5 text-sm" />
                 <button type="button" id="btn-send-chat" class="pill-white shrink-0 px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer">إرسال</button>
               </div>
@@ -1029,6 +1032,7 @@
       $('chat-header-title').textContent = 'محادثة الصف الجماعية (10-A)';
       $('chat-header-sub').textContent = 'اسحب الرسالة لليمين للرد · التعديل والحذف خلال 30 ثانية';
       cancelReplyOrEdit();
+      if ($('btn-open-poll')) $('btn-open-poll').classList.toggle('hidden', currentUser.role !== 'teacher');
       subscribeGroupChat();
     });
 
@@ -1037,6 +1041,7 @@
       $('btn-mode-dm').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white cursor-pointer transition flex items-center gap-1.5';
       $('btn-mode-group').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-purple-200/75 hover:text-white cursor-pointer transition';
       $('dm-panel').classList.remove('hidden');
+      if ($('btn-open-poll')) $('btn-open-poll').classList.add('hidden');
       if (!activeDmPeer && window.innerWidth < 640) $('chat-conversation-wrap').classList.add('hidden');
       $('chat-header-title').textContent = activeDmPeer ? `محادثة خاصة: ${activeDmPeer.name}` : 'المحادثات الخاصة';
       $('chat-header-sub').textContent = currentUser.role === 'teacher' ? 'بصفتك أستاذ، تقدر تراسل أي طالب مباشرة بدون طلب' : 'ابحث بالاسم أو ID وأرسل طلب محادثة';
@@ -1067,8 +1072,8 @@
             <p class="text-[10px] text-purple-200/60 font-mono">${escapeHtml(r.fromStudentId || '')}</p>
           </div>
           <div class="flex gap-1 shrink-0">
-            <button type="button" data-accept="${r.id}" class="px-2 py-1 rounded-lg bg-emerald-500/25 text-emerald-200 text-[10px] font-bold cursor-pointer">قبول</button>
-            <button type="button" data-reject="${r.id}" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-200 text-[10px] font-bold cursor-pointer">رفض</button>
+            <button type="button" data-accept="${r.id}" title="قبول الطلب" class="px-2.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-200 text-[11px] font-extrabold cursor-pointer border border-emerald-400/30">✓ قبول</button>
+            <button type="button" data-reject="${r.id}" title="رفض الطلب" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-[11px] font-extrabold cursor-pointer border border-rose-400/30">✗</button>
           </div>
         </div>
       `).join('');
@@ -1223,11 +1228,63 @@
               <span class="text-[10px] text-purple-200/55">${formatSize(m.fileSize)}</span>
             </a>`;
           }
+        } else if ((m.type === 'poll' || m.type === 'quiz') && Array.isArray(m.options)) {
+          const isQuiz = m.type === 'quiz';
+          const votesMap = (m.votes && typeof m.votes === 'object') ? m.votes : {};
+          const voteVals = Object.values(votesMap).map(v => Number(v));
+          const totalVotes = voteVals.length;
+          const myVote = Object.prototype.hasOwnProperty.call(votesMap, currentUser.uid) ? Number(votesMap[currentUser.uid]) : null;
+          const hasVoted = myVote !== null;
+          const showResults = hasVoted || currentUser.role === 'teacher';
+
+          const optsHtml = m.options.map((opt, idx) => {
+            const count = voteVals.filter(v => v === idx).length;
+            const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+            const isMineOpt = myVote === idx;
+            const isCorrect = isQuiz && idx === Number(m.correctIndex);
+
+            let barColor = 'bg-violet-500/35';
+            let borderCls = 'border-white/12 hover:border-violet-400/60 hover:bg-violet-500/15';
+            let mark = '';
+            if (showResults) {
+              if (isQuiz && isCorrect) {
+                barColor = 'bg-emerald-500/35';
+                borderCls = 'border-emerald-400/60';
+                mark = '<span class="text-emerald-300 font-extrabold mr-1">✓</span>';
+              } else if (isQuiz && isMineOpt && !isCorrect) {
+                barColor = 'bg-rose-500/35';
+                borderCls = 'border-rose-400/60';
+                mark = '<span class="text-rose-300 font-extrabold mr-1">✗</span>';
+              } else if (isMineOpt) {
+                barColor = 'bg-violet-500/45';
+                borderCls = 'border-violet-300/70';
+                mark = '<span class="text-violet-200 font-extrabold mr-1">✓</span>';
+              } else {
+                borderCls = 'border-white/10';
+              }
+            }
+            return `<button type="button" data-vote-msg="${doc.id}" data-vote-idx="${idx}" ${hasVoted ? 'disabled' : ''} class="relative w-full text-right overflow-hidden rounded-xl border ${borderCls} bg-black/25 px-3 py-2 text-xs text-white transition ${hasVoted ? 'cursor-default' : 'cursor-pointer'}">
+              ${showResults ? `<span class="absolute inset-y-0 right-0 ${barColor} transition-all duration-300" style="width:${pct}%"></span>` : ''}
+              <span class="relative flex items-center justify-between gap-2">
+                <span class="font-bold">${mark}${escapeHtml(opt)}</span>
+                ${showResults ? `<span class="text-[10px] font-extrabold text-purple-100/90 shrink-0">${pct}% (${count})</span>` : ''}
+              </span>
+            </button>`;
+          }).join('');
+
+          body += `<div class="mt-1 space-y-2 min-w-[230px] sm:min-w-[290px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isQuiz ? 'bg-amber-500/20 text-amber-200 border border-amber-400/30' : 'bg-violet-500/20 text-violet-200 border border-violet-400/30'}">${isQuiz ? 'سؤال اختياري' : 'تصويت'}</span>
+              <span class="text-[10px] text-purple-200/60">${totalVotes} ${totalVotes === 1 ? 'صوت' : 'أصوات'}${hasVoted ? ' · تم التصويت' : ' · صوت مرة واحدة'}</span>
+            </div>
+            <p class="text-sm font-extrabold text-white leading-relaxed">${escapeHtml(m.question || '')}</p>
+            <div class="space-y-1.5">${optsHtml}</div>
+          </div>`;
         } else {
           body += `<p class="text-sm text-white whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(m.text || '')}</p>`;
         }
 
-        const previewStr = m.type === 'text' ? (m.text || '') : (m.type === 'audio' ? 'رسالة صوتية' : (m.fileName || 'ملف مرفق'));
+        const previewStr = (m.type === 'poll' || m.type === 'quiz') ? (m.question || 'تصويت') : (m.type === 'text' ? (m.text || '') : (m.type === 'audio' ? 'رسالة صوتية' : (m.fileName || 'ملف مرفق')));
 
         return `
           <div class="flex ${mine ? 'justify-start' : 'justify-end'}">
@@ -1250,6 +1307,23 @@
       }).join('');
 
       box.scrollTop = box.scrollHeight;
+
+      // Vote buttons for Poll / Quiz (1 vote per student)
+      box.querySelectorAll('[data-vote-msg]').forEach(btn => btn.addEventListener('click', async () => {
+        if (btn.disabled) return;
+        const msgId = btn.dataset.voteMsg;
+        const idx = Number(btn.dataset.voteIdx);
+        btn.disabled = true;
+        try {
+          await colRef.doc(msgId).update({ [`votes.${currentUser.uid}`]: idx });
+          showToast('تم تسجيل تصويتك', 'success');
+        } catch (err) {
+          btn.disabled = false;
+          showToast('تعذّر التصويت — تأكد من تحديث قواعد Firestore', 'error');
+        }
+      }));
+
+
 
       // Wire reply / edit / delete + swipe right
       box.querySelectorAll('.msg-bubble').forEach(bubble => {
@@ -1748,7 +1822,41 @@
         <div class="no-print" style="margin-top:28px;text-align:center">
           <button onclick="window.print()" style="padding:10px 22px;background:#6d28d9;color:#fff;border:0;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer">حفظ كـ PDF / طباعة</button>
         </div>
-        <script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
+        <script>setTimeout(()=>window.print(),400);<\/script>
+  <!-- ==================== POLL / QUIZ MODAL (TEACHER ONLY) ==================== -->
+  <div id="poll-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#161028] border border-white/15 p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">نشر تصويت أو سؤال في المحادثة</h3>
+        <button type="button" id="btn-close-poll" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-purple-200 cursor-pointer flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="flex items-center gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10">
+        <button type="button" id="poll-type-poll" class="flex-1 py-2 rounded-lg text-xs font-extrabold bg-violet-600 text-white cursor-pointer transition">تصويت (رأي)</button>
+        <button type="button" id="poll-type-quiz" class="flex-1 py-2 rounded-lg text-xs font-extrabold text-purple-200/75 hover:text-white cursor-pointer transition">سؤال اختياري (إجابة صحيحة)</button>
+      </div>
+
+      <form id="poll-form" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-purple-200/75 mb-1">السؤال</label>
+          <input id="poll-question" type="text" required placeholder="مثال: ما علامة جرّ الممنوع من الصرف؟" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-purple-200/75">الخيارات (خيارين إلى 5)</label>
+            <span id="quiz-hint" class="hidden text-[10px] font-bold text-amber-300">حدّد الدائرة بجانب الإجابة الصحيحة</span>
+          </div>
+          <div id="poll-options-wrap" class="space-y-2"></div>
+          <button type="button" id="btn-add-poll-option" class="text-[11px] font-bold text-violet-300 hover:text-violet-200 cursor-pointer">+ إضافة خيار خامس</button>
+        </div>
+
+        <button type="submit" id="btn-submit-poll" class="pill-white w-full py-2.5 rounded-xl text-sm font-extrabold cursor-pointer">نشر في المحادثة الجماعية</button>
+      </form>
+    </div>
+  </div>
+
+</body></html>`);
       win.document.close();
     }
 
@@ -1997,6 +2105,87 @@
 
     // Boot
     initFirebase();
+  
+    // ==================== POLLS & QUIZZES (TEACHER ONLY IN GROUP CHAT) ====================
+    let pollMode = 'poll';
+    let pollOptionCount = 4;
+    function renderPollOptionInputs() {
+      const wrap = $('poll-options-wrap');
+      const prev = [...wrap.querySelectorAll('.poll-opt-input')].map(i => i.value);
+      const checkedRadio = wrap.querySelector('input[name="quiz-correct"]:checked');
+      const prevCorrect = checkedRadio ? Number(checkedRadio.value) : 0;
+      wrap.innerHTML = Array.from({ length: pollOptionCount }, (_, idx) => `
+        <div class="flex items-center gap-2">
+          <input type="radio" name="quiz-correct" value="${idx}" ${idx === prevCorrect ? 'checked' : ''} class="${pollMode === 'quiz' ? '' : 'hidden'} accent-amber-400 w-4 h-4 cursor-pointer" title="الإجابة الصحيحة" />
+          <input type="text" class="poll-opt-input dark-input flex-1 rounded-xl px-3 py-2 text-xs" placeholder="خيار ${idx + 1}${idx < 2 ? ' (مطلوب)' : ' (اختياري)'}" value="${escapeHtml(prev[idx] || '')}" ${idx < 2 ? 'required' : ''} />
+        </div>
+      `).join('');
+      $('quiz-hint').classList.toggle('hidden', pollMode !== 'quiz');
+      $('btn-add-poll-option').classList.toggle('hidden', pollOptionCount >= 5);
+    }
+    if ($('btn-open-poll')) {
+      $('btn-open-poll').addEventListener('click', () => {
+        if (currentUser.role !== 'teacher') return;
+        pollMode = 'poll';
+        pollOptionCount = 4;
+        $('poll-form').reset();
+        $('poll-options-wrap').innerHTML = '';
+        $('poll-type-poll').className = 'flex-1 py-2 rounded-lg text-xs font-extrabold bg-violet-600 text-white cursor-pointer transition';
+        $('poll-type-quiz').className = 'flex-1 py-2 rounded-lg text-xs font-extrabold text-purple-200/75 hover:text-white cursor-pointer transition';
+        renderPollOptionInputs();
+        $('poll-modal').classList.remove('hidden');
+      });
+      $('btn-close-poll').addEventListener('click', () => $('poll-modal').classList.add('hidden'));
+      $('poll-type-poll').addEventListener('click', () => {
+        pollMode = 'poll';
+        $('poll-type-poll').className = 'flex-1 py-2 rounded-lg text-xs font-extrabold bg-violet-600 text-white cursor-pointer transition';
+        $('poll-type-quiz').className = 'flex-1 py-2 rounded-lg text-xs font-extrabold text-purple-200/75 hover:text-white cursor-pointer transition';
+        renderPollOptionInputs();
+      });
+      $('poll-type-quiz').addEventListener('click', () => {
+        pollMode = 'quiz';
+        $('poll-type-quiz').className = 'flex-1 py-2 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer transition';
+        $('poll-type-poll').className = 'flex-1 py-2 rounded-lg text-xs font-extrabold text-purple-200/75 hover:text-white cursor-pointer transition';
+        renderPollOptionInputs();
+      });
+      $('btn-add-poll-option').addEventListener('click', () => {
+        if (pollOptionCount < 5) { pollOptionCount++; renderPollOptionInputs(); }
+      });
+      $('poll-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (currentUser.role !== 'teacher') return;
+        const question = $('poll-question').value.trim();
+        const inputs = [...$('poll-options-wrap').querySelectorAll('.poll-opt-input')];
+        const rawOpts = inputs.map((el, i) => ({ text: el.value.trim(), origIdx: i })).filter(o => o.text);
+        if (!question || rawOpts.length < 2) return showToast('أدخل سؤالاً وخيارين على الأقل', 'error');
+        const checked = $('poll-options-wrap').querySelector('input[name="quiz-correct"]:checked');
+        const origCorrect = checked ? Number(checked.value) : 0;
+        let correctIndex = rawOpts.findIndex(o => o.origIdx === origCorrect);
+        if (correctIndex < 0) correctIndex = 0;
+
+        const btn = $('btn-submit-poll'); btn.disabled = true; btn.textContent = 'جاري النشر...';
+        try {
+          await db.collection('messages').add({
+            type: pollMode,
+            question,
+            options: rawOpts.map(o => o.text),
+            correctIndex: pollMode === 'quiz' ? correctIndex : null,
+            votes: {},
+            senderId: currentUser.uid,
+            senderName: currentUser.name || 'الأستاذ',
+            senderRole: currentUser.role || 'teacher',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          $('poll-modal').classList.add('hidden');
+          showToast(pollMode === 'quiz' ? 'تم نشر السؤال الاختياري' : 'تم نشر التصويت', 'success');
+        } catch (err) {
+          showToast(err.message || 'تعذّر النشر', 'error');
+        } finally {
+          btn.disabled = false; btn.textContent = 'نشر في المحادثة الجماعية';
+        }
+      });
+    }
+
   </script>
 </body>
 </html>
