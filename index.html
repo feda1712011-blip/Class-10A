@@ -624,6 +624,140 @@
     // Cloudinary (1 GB مجاني بدون بطاقة)
     const CLOUDINARY_CLOUD_NAME = "s6bm4moh";
     const DRIVE_BRIDGE_URL = "https://script.google.com/macros/s/AKfycby-AnPt4W0PPrg8k09jw79fCeqqIQGWrtEehgZXHt0YT_YAUey3mqlzDJ3zvvEcvzHhAQ/exec";
+    const DRIVE_TOKEN_KEY = 'saffana_user_gdrive_token';
+    const DRIVE_TOKEN_EXP_KEY = 'saffana_user_gdrive_exp';
+    const USER_DRIVE_FOLDER_NAME = 'Saffana-Class-10A';
+    function saveUserDriveToken(token) {
+      sessionStorage.setItem(DRIVE_TOKEN_KEY, token);
+      sessionStorage.setItem(DRIVE_TOKEN_EXP_KEY, String(Date.now() + 50 * 60 * 1000));
+    }
+    function getSavedUserDriveToken() {
+      const t = sessionStorage.getItem(DRIVE_TOKEN_KEY) || '';
+      const exp = Number(sessionStorage.getItem(DRIVE_TOKEN_EXP_KEY) || 0);
+      return (t && Date.now() < exp) ? t : '';
+    }
+    function clearUserDriveToken() {
+      sessionStorage.removeItem(DRIVE_TOKEN_KEY);
+      sessionStorage.removeItem(DRIVE_TOKEN_EXP_KEY);
+    }
+    function isGoogleLinkedUser() {
+      const fu = auth?.currentUser;
+      return Boolean(fu && (fu.providerData || []).some(p => p.providerId === 'google.com'));
+    }
+    async function ensureUserDriveToken(forcePopup = false) {
+      if (!forcePopup) {
+        const cached = getSavedUserDriveToken();
+        if (cached) return cached;
+      }
+      const fu = auth.currentUser;
+      if (!fu) throw new Error('يرجى تسجيل الدخول أولاً');
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.addScope('https://www.googleapis.com/auth/drive.file');
+      provider.setCustomParameters({ prompt: 'consent', login_hint: fu.email || '' });
+      const res = await (isGoogleLinkedUser() ? fu.reauthenticateWithPopup(provider) : fu.linkWithPopup(provider));
+      const token = res?.credential?.accessToken;
+      if (!token) throw new Error('لم يتم منح صلاحية Google Drive');
+      saveUserDriveToken(token);
+      return token;
+    }
+    async function getOrCreateUserDriveFolder(token) {
+      const cacheKey = 'saffana_gdrive_folder_' + currentUser.uid;
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        const chk = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cached)}?fields=id,trashed`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (chk.ok) {
+          const info = await chk.json();
+          if (info?.id && !info.trashed) return info.id;
+        }
+      }
+      const q = encodeURIComponent(`name='${USER_DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (listRes.ok) {
+        const listData = await listRes.json();
+        if (listData?.files?.length) {
+          const id = listData.files[0].id;
+          localStorage.setItem(cacheKey, id);
+          return id;
+        }
+      }
+      const createRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: USER_DRIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
+      });
+      if (!createRes.ok) throw new Error('تعذّر إنشاء مجلد صفّنا في Google Drive — تأكد من تفعيل Google Drive API');
+      const created = await createRes.json();
+      localStorage.setItem(cacheKey, created.id);
+      return created.id;
+    }
+    async function uploadToPersonalDrive(file, customName) {
+      if (file.size > 15 * 1024 * 1024) throw new Error('الحد الأقصى للرفع المباشر هو 15 MB');
+      const token = await ensureUserDriveToken();
+      const folderId = await getOrCreateUserDriveFolder(token);
+      const metadata = {
+        name: customName || file.name,
+        parents: [folderId]
+      };
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+      form.append('file', file);
+      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size,webViewLink', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: form
+      });
+      if (res.status === 401) {
+        clearUserDriveToken();
+        throw new Error('انتهت صلاحية إذن Google Drive — اضغط حفظ مرة أخرى لتجديده');
+      }
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error('فشل الرفع إلى Google Drive الشخصي: ' + errTxt.slice(0, 120));
+      }
+      const f = await res.json();
+      return {
+        fileId: f.id,
+        name: f.name || file.name,
+        mimeType: f.mimeType || file.type || 'application/octet-stream',
+        size: Number(f.size || file.size),
+        viewUrl: f.webViewLink || `https://drive.google.com/file/d/${f.id}/view`
+      };
+    }
+    async function fetchFromPersonalDriveAsBase64(fileId) {
+      const token = await ensureUserDriveToken();
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) {
+        clearUserDriveToken();
+        throw new Error('انتهت صلاحية إذن Google Drive — أعد المحاولة لتجديده');
+      }
+      if (!res.ok) throw new Error('تعذّر قراءة الملف من Google Drive الخاص بك');
+      const blob = await res.blob();
+      const base64 = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+        r.onerror = () => reject(new Error('تعذّر تحويل الملف'));
+        r.readAsDataURL(blob);
+      });
+      return { base64, mimeType: blob.type || 'application/pdf' };
+    }
+    async function deleteFromPersonalDrive(fileId) {
+      if (!fileId) return;
+      try {
+        const token = getSavedUserDriveToken();
+        if (!token) return;
+        await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      } catch {}
+    }
+    
     let vaultItemsCache = [];
     function generateVaultCode() {
       const used = new Set(vaultItemsCache.map(v => String(v.shortId || '')));
@@ -892,8 +1026,11 @@
       const errEl = $('login-error'); errEl.classList.add('hidden');
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
+        provider.addScope('https://www.googleapis.com/auth/drive.file');
         provider.setCustomParameters({ prompt: 'select_account' });
-        await auth.signInWithPopup(provider);
+        const result = await auth.signInWithPopup(provider);
+        const token = result?.credential?.accessToken;
+        if (token) saveUserDriveToken(token);
       } catch (e) {
         errEl.textContent = e.code === 'auth/popup-closed-by-user' ? 'تم إغلاق نافذة تسجيل الدخول.' : (e.message || 'تعذّر تسجيل الدخول بحساب جوجل.');
         errEl.classList.remove('hidden');
@@ -1000,7 +1137,7 @@
 
     $('btn-logout').addEventListener('click', async () => {
       $('profile-modal').classList.add('hidden');
-      await auth.signOut();
+      await (clearUserDriveToken(), auth.signOut());
     });
 
     // ==================== CALL MODAL (TOP BAR BUTTON) ====================
@@ -1678,16 +1815,25 @@
       if (!title || !f) return;
       const btn = $('btn-upload-vault'); btn.disabled = true; btn.textContent = 'جاري الرفع إلى Drive...';
       try {
-        const uploaded = await uploadToGoogleDrive(f, f.name);
+        let uploaded, storageType;
+        if (isGoogleLinkedUser()) {
+          btn.textContent = 'جاري الرفع إلى Drive الخاص بك (15GB)...';
+          uploaded = await uploadToPersonalDrive(f, f.name);
+          storageType = 'user_gdrive';
+        } else {
+          btn.textContent = 'جاري الرفع إلى Drive...';
+          uploaded = await uploadToGoogleDrive(f, f.name);
+          storageType = 'gdrive';
+        }
         const shortId = generateVaultCode();
         await db.collection('privateFiles').add({
           ownerId: currentUser.uid,
           shortId,
-          storage: 'gdrive',
+          storage: storageType,
           driveFileId: uploaded.fileId,
           title, note,
           fileUrl: uploaded.viewUrl,
-          downloadUrl: uploaded.downloadUrl,
+          downloadUrl: uploaded.downloadUrl || uploaded.viewUrl,
           fileName: uploaded.name || f.name,
           fileSize: uploaded.size || f.size,
           fileType: uploaded.mimeType || f.type,
@@ -1695,7 +1841,7 @@
         });
         $('vault-form').reset();
         $('vault-file-label').textContent = 'اختر ملف للحفظ في Google Drive';
-        showToast(`تم الحفظ في Drive برقم #${shortId}`, 'success');
+        showToast(storageType === 'user_gdrive' ? `تم الحفظ في Drive الخاص بك (15GB) برقم #${shortId}` : `تم الحفظ في Drive برقم #${shortId}`, 'success');
       } catch (err) { showToast(err.message || 'فشل الحفظ', 'error'); }
       finally { btn.disabled = false; btn.textContent = 'حفظ في ملخصاتي السحابية'; }
     });
@@ -1719,7 +1865,7 @@
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <button type="button" data-copycode="${escapeHtml(code)}" title="اضغط لنسخ كود الملف لاستخدامه في AI" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold font-mono bg-violet-500/20 hover:bg-violet-500/35 text-violet-200 border border-violet-400/35 cursor-pointer">#${escapeHtml(code)}</button>
-                  <span class="text-[10px] text-purple-200/50">${v.storage === 'gdrive' ? 'Drive · ' : ''}${formatSize(v.fileSize)}</span>
+                  <span class="text-[10px] text-purple-200/50">${v.storage === 'user_gdrive' ? 'Drive الخاص بك · ' : (v.storage === 'gdrive' ? 'Drive · ' : '')}${formatSize(v.fileSize)}</span>
                 </div>
                 <h4 class="text-sm font-extrabold text-white">${escapeHtml(v.title)}</h4>
                 ${v.note ? `<p class="text-[11px] text-purple-200/65 mt-1">${escapeHtml(v.note)}</p>` : ''}
@@ -1727,7 +1873,7 @@
               <div class="flex items-center gap-1.5 pt-2 border-t border-white/[0.06]">
                 <a href="${escapeHtml(v.fileUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-bold text-white border border-white/10">فتح</a>
                 <button type="button" data-askai="${escapeHtml(code)}" class="flex-1 py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 text-[11px] font-bold text-violet-100 border border-violet-400/35 cursor-pointer">اسأل AI</button>
-                <button type="button" data-delvault="${v.id}" data-driveid="${escapeHtml(v.driveFileId || '')}" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-[11px] text-rose-200 border border-rose-400/25 cursor-pointer">حذف</button>
+                <button type="button" data-delvault="${v.id}" data-driveid="${escapeHtml(v.driveFileId || '')}" data-storage="${escapeHtml(v.storage || '')}" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-[11px] text-rose-200 border border-rose-400/25 cursor-pointer">حذف</button>
               </div>
             </div>`;
           }).join('');
@@ -1744,7 +1890,7 @@
           }));
           grid.querySelectorAll('[data-delvault]').forEach(btn => btn.addEventListener('click', async () => {
             try {
-              if (btn.dataset.driveid) await deleteFromGoogleDrive(btn.dataset.driveid);
+              if (btn.dataset.driveid) { if (btn.dataset.storage === 'user_gdrive') await deleteFromPersonalDrive(btn.dataset.driveid); else await deleteFromGoogleDrive(btn.dataset.driveid); }
               await db.collection('privateFiles').doc(btn.dataset.delvault).delete();
               showToast('تم حذف الملف', 'success');
             } catch { showToast('تعذّر الحذف', 'error'); }
@@ -2023,7 +2169,12 @@
         for (const code of refCodes) {
           const item = vaultItemsCache.find(v => String(v.shortId || '') === code);
           if (!item) continue;
-          if (item.storage === 'gdrive' && item.driveFileId) {
+          if (item.storage === 'user_gdrive' && item.driveFileId) {
+            if (pendingWrap._contentEl) pendingWrap._contentEl.textContent = `جاري جلب الملف #${code} (${item.title}) من Google Drive الخاص بك...`;
+            const drvData = await fetchFromPersonalDriveAsBase64(item.driveFileId);
+            userParts.push({ text: `[ملف مرفق من سحابة الطالب الخاصة برمز #${code}: ${item.title}]` });
+            userParts.push({ inlineData: { mimeType: drvData.mimeType || item.fileType || 'application/pdf', data: drvData.base64 } });
+          } else if (item.storage === 'gdrive' && item.driveFileId) {
             if (pendingWrap._contentEl) pendingWrap._contentEl.textContent = `جاري جلب الملف #${code} (${item.title}) من Google Drive...`;
             const drvRes = await fetch(`${DRIVE_BRIDGE_URL}?id=${encodeURIComponent(item.driveFileId)}`);
             const drvData = await drvRes.json();
