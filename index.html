@@ -560,11 +560,11 @@
             <p class="text-xs text-purple-200/65">مؤقت بومودورو (25/5/15 دقيقة) + ساعة إيقاف مع تسجيل الجولات (Laps).</p>
           </button>
 
-          <div class="p-5 rounded-3xl bg-white/[0.02] border border-dashed border-white/12 space-y-2 opacity-75">
-            <div class="text-3xl">🎲</div>
-            <h3 class="text-base font-extrabold text-purple-100">قريباً: لودو &amp; مونوبولي</h3>
-            <p class="text-xs text-purple-200/55">الدفعة الثانية: لودو (2–4 لاعبين) ومونوبولي صفّنا (2–5 لاعبين).</p>
-          </div>
+          <button type="button" data-open-game="mafia" class="text-right p-5 rounded-3xl bg-gradient-to-br from-purple-900/45 via-fuchsia-950/35 to-amber-950/30 hover:from-purple-800/55 hover:to-amber-900/40 border border-amber-400/25 hover:border-amber-300/55 transition cursor-pointer space-y-2 shadow-[0_8px_24px_rgba(0,0,0,0.28)]">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-700 via-purple-900 to-amber-600/80 border border-amber-300/45 flex items-center justify-center text-3xl shadow-lg">🎭</div>
+            <h3 class="text-base font-extrabold text-white">مافيا — مجلس عربي</h3>
+            <p class="text-xs text-purple-200/75">7–12 لاعب · مواطنين، شيخ الصالحين، الطبيب، مافيا القتل والتسكيت · حكم AI بالصوت + شات ومايك.</p>
+          </button>
         </div>
 
         <!-- 1) CHESS ARENA (CHESS.COM STYLE: THEMES, SVG PIECES, SOUND, ARROWS, CLOCKS, ONLINE CHALLENGES) -->
@@ -852,6 +852,123 @@
             <span>فوز X: <strong id="xo-score-x" class="text-white">0</strong></span>
             <span>تعادل: <strong id="xo-score-d" class="text-white">0</strong></span>
             <span>فوز O: <strong id="xo-score-o" class="text-white">0</strong></span>
+          </div>
+        </div>
+
+        <!-- 4B) MAFIA — ARABIC MAJLIS (7-12 PLAYERS, AI JUDGE VOICE, ANTI-CHEAT CARDS, SOLO BOTS + ONLINE ROOM) -->
+        <div id="game-mafia" class="hidden max-w-5xl mx-auto space-y-3">
+          <!-- Mode & Controls Bar -->
+          <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-amber-400/20 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="mafia-mode" class="dark-input rounded-xl px-2.5 py-1.5 text-xs">
+                  <option value="solo">تجربة فورية ضد AI (6 بوتات)</option>
+                  <option value="online">غرفة أونلاين مع الطلاب (7–12 لاعب)</option>
+                </select>
+                <select id="mafia-role-pick" class="dark-input rounded-xl px-2.5 py-1.5 text-xs" title="اختر دورك في وضع التجربة">
+                  <option value="random">دوري: عشوائي</option>
+                  <option value="killer">مافيا القتل</option>
+                  <option value="silencer">مافيا التسكيت</option>
+                  <option value="sheikh">شيخ الصالحين</option>
+                  <option value="doctor">الطبيب (الدكتور)</option>
+                  <option value="citizen">مواطن صالح</option>
+                </select>
+                <button type="button" id="btn-mafia-voice-toggle" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-[11px] font-bold text-amber-200 cursor-pointer">🔊 صوت الحكم: شغال</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-mafia-start" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-amber-600 hover:brightness-110 text-xs font-extrabold text-white cursor-pointer shadow-lg">ابدأ المجلس</button>
+                <a id="btn-mafia-mic" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/35 text-[11px] font-extrabold text-emerald-200">🎙️ دخول مايك الغرفة</a>
+              </div>
+            </div>
+
+            <!-- Online Room Controls -->
+            <div id="mafia-online-bar" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+              <button type="button" id="btn-mafia-create-room" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-extrabold text-white cursor-pointer">إنشاء غرفة جديدة</button>
+              <input id="mafia-join-code" type="text" maxlength="8" placeholder="كود الغرفة (مثال: M4X9K)" class="dark-input rounded-xl px-3 py-1.5 text-xs w-44 uppercase font-mono text-center" dir="ltr" />
+              <button type="button" id="btn-mafia-join-room" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-extrabold text-white cursor-pointer">انضمام</button>
+              <button type="button" id="btn-mafia-fill-bots" class="hidden px-3 py-1.5 rounded-xl bg-amber-600/80 hover:bg-amber-500 text-xs font-extrabold text-white cursor-pointer">إكمال المقاعد بالبوتات</button>
+              <button type="button" id="btn-mafia-launch-online" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer">توزيع الأوراق وبدء اللعب</button>
+              <span id="mafia-room-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/35 text-[11px] font-mono font-extrabold text-amber-200" dir="ltr"></span>
+            </div>
+          </div>
+
+          <!-- AI Judge Narrator Banner -->
+          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-[#24123b] via-[#31184f] to-[#2b1a2f] border border-amber-400/35 shadow-[0_8px_24px_rgba(0,0,0,0.3)] flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-400 to-violet-600 flex items-center justify-center text-xl shrink-0 shadow-lg ring-2 ring-amber-300/40">🎙️</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold text-amber-300">الحكم الذكي (AI)</span>
+                <span id="mafia-phase-badge" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-purple-100">جاهز للبدء</span>
+              </div>
+              <p id="mafia-narrator-text" class="text-sm font-bold text-white mt-0.5">اضغط "ابدأ المجلس" لتوزيع الورق عشوائياً وبدء اللعبة!</p>
+            </div>
+          </div>
+
+          <!-- Main Grid: Majlis Circle + Secret Card & Chat -->
+          <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 items-start">
+            <!-- Arabic Majlis Circular Arena -->
+            <div class="p-4 rounded-3xl bg-gradient-to-b from-[#1a0f2e] via-[#140b24] to-[#0f081c] border border-amber-400/25 shadow-2xl space-y-3">
+              <div id="mafia-majlis-ring" class="relative w-full max-w-[460px] h-[390px] sm:h-[430px] mx-auto rounded-full border-4 border-amber-500/30 bg-[radial-gradient(circle_at_center,_rgba(124,58,237,0.22)_0%,_rgba(30,14,52,0.85)_58%,_rgba(12,6,22,0.98)_100%)] shadow-[inset_0_0_50px_rgba(245,158,11,0.12)]">
+                <!-- Center Majlis Rug / Emblem -->
+                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border-2 border-dashed border-amber-300/35 bg-black/45 flex flex-col items-center justify-center text-center p-2 pointer-events-none">
+                  <div id="mafia-center-icon" class="text-3xl mb-1">🌙</div>
+                  <div id="mafia-center-title" class="text-xs font-extrabold text-amber-200">مجلس عربي</div>
+                  <div id="mafia-center-sub" class="text-[10px] text-purple-200/75 mt-0.5">7 لاعبين كحد أدنى</div>
+                </div>
+                <div id="mafia-seats-layer" class="absolute inset-0"></div>
+              </div>
+
+              <!-- Action Prompt Bar -->
+              <div id="mafia-action-bar" class="hidden p-3 rounded-2xl bg-violet-950/60 border border-violet-400/35 text-center space-y-2">
+                <p id="mafia-action-prompt" class="text-xs font-extrabold text-amber-200"></p>
+                <div id="mafia-action-buttons" class="flex flex-wrap justify-center gap-1.5"></div>
+                <button type="button" id="btn-mafia-skip" class="hidden px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-purple-100 cursor-pointer">تخطي التصويت</button>
+              </div>
+              <div id="mafia-result-box" class="hidden p-4 rounded-2xl bg-emerald-950/60 border border-emerald-400/40 text-center space-y-2">
+                <h4 id="mafia-result-title" class="text-base font-extrabold text-amber-200"></h4>
+                <div id="mafia-reveal-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-right"></div>
+                <button type="button" id="btn-mafia-replay" class="mt-1 px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-black cursor-pointer">جولة جديدة</button>
+              </div>
+            </div>
+
+            <!-- Right Panel: My Secret Card + Majlis Chat + Role Key -->
+            <div class="space-y-3">
+              <!-- Secret Role Card (Anti-Cheat: Only YOUR role!) -->
+              <div class="p-4 rounded-2xl bg-white/[0.04] border border-amber-400/30 space-y-2.5 text-center">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-amber-200">ورقتك السرية (لك فقط)</span>
+                  <button type="button" id="btn-mafia-peek" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white cursor-pointer">إظهار / إخفاء</button>
+                </div>
+                <div id="mafia-my-card" class="p-3.5 rounded-xl bg-gradient-to-br from-[#2a1545] to-[#120920] border-2 border-amber-300/35 min-h-[96px] flex flex-col items-center justify-center">
+                  <div class="text-2xl">🃏</div>
+                  <div class="text-xs font-bold text-purple-200/80 mt-1">لم تُوزَّع الأوراق بعد</div>
+                </div>
+                <p id="mafia-my-secret-note" class="hidden text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 rounded-lg p-2"></p>
+              </div>
+
+              <!-- Majlis Chat -->
+              <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-violet-200">سوالف المجلس (شات)</span>
+                  <span id="mafia-chat-state" class="text-[10px] text-purple-200/70">مفتوح</span>
+                </div>
+                <div id="mafia-chat-log" class="h-44 overflow-y-auto space-y-1.5 pr-1 text-[11px]"></div>
+                <div class="flex gap-1.5">
+                  <input id="mafia-chat-input" type="text" maxlength="160" placeholder="اكتب للمجلس..." class="dark-input flex-1 rounded-xl px-2.5 py-1.5 text-xs" />
+                  <button type="button" id="btn-mafia-send-chat" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-extrabold text-white cursor-pointer">إرسال</button>
+                </div>
+              </div>
+
+              <!-- Roles Reference -->
+              <div class="p-3 rounded-2xl bg-black/25 border border-white/[0.07] text-[10.5px] space-y-1 text-purple-200/80">
+                <p class="font-extrabold text-amber-200 mb-1">أدوار اللعبة (أقل شيء 7 لاعبين):</p>
+                <p>🧑 <strong>مواطن صالح 1، 2، 3...</strong> — تصويت وطرد المافيا</p>
+                <p>👳 <strong>شيخ الصالحين</strong> — يكشف شخص واحد كل ليلة</p>
+                <p>🩺 <strong>الطبيب</strong> — يحمي شخص واحد من القتل كل ليلة</p>
+                <p>🔪 <strong>مافيا القتل</strong> — يختار ضحية للاغتيال بالليل</p>
+                <p>🤫 <strong>مافيا التسكيت</strong> — يسكّت لاعب عن الكلام بالنهار</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -3347,7 +3464,7 @@
 
 
     // ==================== GAMES HUB: CHESS, AUCTION, SNAKES, XO, TIMERS ====================
-    const GAME_IDS = ['chess', 'auction', 'snakes', 'xo', 'timer'];
+    const GAME_IDS = ['chess', 'auction', 'snakes', 'xo', 'mafia', 'timer'];
     function showGamePanel(id) {
       $('games-hub').classList.toggle('hidden', Boolean(id));
       $('btn-games-back').classList.toggle('hidden', !id);
@@ -3356,9 +3473,687 @@
       if (id === 'snakes' && !snakesState.built) initSnakes();
       if (id === 'xo' && !xoState.built) initXO();
       if (id === 'auction' && !aucState.started) renderAuctionTeams();
+      if (id === 'mafia' && !mafiaState.started) renderMafia();
     }
     document.querySelectorAll('[data-open-game]').forEach(btn => btn.addEventListener('click', () => showGamePanel(btn.dataset.openGame)));
     $('btn-games-back')?.addEventListener('click', () => showGamePanel(''));
+
+
+    // --- F) MAFIA — ARABIC MAJLIS (7-12 PLAYERS, AI JUDGE VOICE, ANTI-CHEAT CARDS, SOLO BOTS + ONLINE) ---
+    const MAFIA_ROLES = {
+      citizen:  { label: 'مواطن صالح', icon: '🧑', team: 'good', desc: 'استخدم ذكاءك وكلامك في المجلس وصوّت لطرد المافيا!' },
+      sheikh:   { label: 'شيخ الصالحين', icon: '👳', team: 'good', desc: 'كل ليلة تكشف حقيقة لاعب واحد: هل هو من المافيا أم صالح؟' },
+      doctor:   { label: 'الطبيب', icon: '🩺', team: 'good', desc: 'كل ليلة تحمي لاعب واحد (أو نفسك) من القتل.' },
+      killer:   { label: 'مافيا القتل', icon: '🔪', team: 'evil', desc: 'كل ليلة تختار ضحية للاغتيال. لا تخلي أحد يشك فيك!' },
+      silencer: { label: 'مافيا التسكيت', icon: '🤫', team: 'evil', desc: 'كل ليلة تختار لاعب تسكّته عن الكلام بالنهار القادم.' }
+    };
+
+    const MAFIA_BOT_NAMES = ['أبو يزن', 'أبو عمر', 'فراس', 'ليث', 'زيد', 'يزن', 'سيف', 'خالد', 'طارق', 'مازن', 'راشد', 'أحمد'];
+
+    const mafiaState = {
+      mode: 'solo', started: false, phase: 'lobby', // lobby, night, day, vote, end
+      nightStep: 'killer', // killer, silencer, doctor, sheikh
+      round: 0, voiceOn: true, cardRevealed: false,
+      players: [], // [{id, name, uid, isBot, role, roleLabel, alive, silenced}]
+      myPlayerId: '', lastActions: { kill: null, silence: null, save: null, inspect: null },
+      sheikhNotes: [], chat: [], winner: null,
+      roomCode: '', onlineId: '', isHost: false, unsub: null
+    };
+
+    function mafiaSpeak(text) {
+      if ($('mafia-narrator-text')) $('mafia-narrator-text').textContent = text;
+      if (!mafiaState.voiceOn || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ar-SA';
+        u.rate = 0.96;
+        u.pitch = 0.95;
+        const voices = window.speechSynthesis.getVoices();
+        const arVoice = voices.find(v => (v.lang || '').startsWith('ar'));
+        if (arVoice) u.voice = arVoice;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function mafiaShuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function mafiaBuildDeck(count, forceFirstRole = 'random') {
+      const n = Math.max(7, count);
+      const roles = ['killer', 'silencer', 'doctor', 'sheikh'];
+      const citCount = n - 4;
+      for (let i = 1; i <= citCount; i++) roles.push('citizen:' + i);
+      const deck = mafiaShuffle(roles);
+      if (forceFirstRole && forceFirstRole !== 'random') {
+        const idx = deck.findIndex(r => r === forceFirstRole || (forceFirstRole === 'citizen' && r.startsWith('citizen:')));
+        if (idx > 0) [deck[0], deck[idx]] = [deck[idx], deck[0]];
+      }
+      return deck;
+    }
+
+    function mafiaRoleMeta(rawRole) {
+      if (!rawRole) return { key: 'citizen', label: '—', icon: '🃏', team: 'good', desc: '' };
+      if (rawRole.startsWith('citizen:')) {
+        const num = rawRole.split(':')[1] || '1';
+        return { key: 'citizen', label: `مواطن صالح ${num}`, icon: '🧑', team: 'good', desc: MAFIA_ROLES.citizen.desc };
+      }
+      const m = MAFIA_ROLES[rawRole] || MAFIA_ROLES.citizen;
+      return { key: rawRole, label: m.label, icon: m.icon, team: m.team, desc: m.desc };
+    }
+
+    function mafiaAddChat(sender, text, system = false) {
+      mafiaState.chat.push({ sender, text, system, t: Date.now() });
+      if (mafiaState.chat.length > 60) mafiaState.chat.shift();
+    }
+
+    function mafiaCheckWinner() {
+      const alive = mafiaState.players.filter(p => p.alive);
+      const evil = alive.filter(p => p.role === 'killer' || p.role === 'silencer');
+      const good = alive.filter(p => p.role !== 'killer' && p.role !== 'silencer');
+      if (evil.length === 0) return 'good';
+      if (evil.length >= good.length) return 'evil';
+      return null;
+    }
+
+    function mafiaMe() {
+      return mafiaState.players.find(p => p.id === mafiaState.myPlayerId) || null;
+    }
+
+    function renderMafia() {
+      const seats = $('mafia-seats-layer');
+      const n = mafiaState.players.length || 7;
+      const list = mafiaState.players.length ? mafiaState.players : Array.from({ length: 7 }, (_, i) => ({
+        id: 'empty' + i, name: `مقعد ${i + 1}`, alive: true, silenced: false, empty: true
+      }));
+
+      if (seats) {
+        seats.innerHTML = list.map((p, i) => {
+          const angle = (-Math.PI / 2) + (2 * Math.PI * i) / list.length;
+          const rx = 42, ry = 42;
+          const x = 50 + rx * Math.cos(angle);
+          const y = 50 + ry * Math.sin(angle);
+          const isMe = p.id === mafiaState.myPlayerId;
+          const ringCls = p.empty
+            ? 'border-white/20 bg-white/5 text-purple-200/50'
+            : !p.alive
+              ? 'border-rose-500/40 bg-rose-950/55 text-rose-200/70 opacity-60'
+              : p.silenced
+                ? 'border-amber-400/80 bg-amber-950/70 text-amber-100 ring-2 ring-amber-400/40'
+                : isMe
+                  ? 'border-violet-300 bg-violet-700/80 text-white ring-2 ring-violet-300/60 shadow-[0_0_16px_rgba(167,139,250,0.5)]'
+                  : 'border-amber-300/40 bg-[#231338]/90 text-white';
+          const statusIcon = p.empty ? '🪑' : (!p.alive ? '☠️' : (p.silenced ? '🔇' : (isMe ? '⭐' : '🧕')));
+          const shortName = (p.name || 'لاعب').slice(0, 10);
+          return `<div style="left:${x}%; top:${y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-[76px]">
+            <div class="w-11 h-11 rounded-full border-2 flex items-center justify-center text-lg shadow-lg transition ${ringCls}">${p.empty ? (i + 1) : statusIcon}</div>
+            <span class="mt-0.5 px-1.5 py-0.5 rounded-md bg-black/80 border border-white/10 text-[9px] font-bold ${!p.alive ? 'line-through text-rose-300/80' : 'text-white'} truncate max-w-[76px]">${escapeHtml(shortName)}</span>
+            ${p.silenced && p.alive ? '<span class="text-[8px] font-bold text-amber-300">مسكّت</span>' : ''}
+          </div>`;
+        }).join('');
+      }
+
+      // Center Emblem & Badge
+      const pBadge = $('mafia-phase-badge');
+      const cIcon = $('mafia-center-icon'), cTitle = $('mafia-center-title'), cSub = $('mafia-center-sub');
+      if (mafiaState.phase === 'lobby') {
+        pBadge.textContent = mafiaState.mode === 'online' ? `غرفة انتظار (${mafiaState.players.length}/7+)` : 'جاهز للبدء';
+        cIcon.textContent = '🌙'; cTitle.textContent = 'مجلس عربي'; cSub.textContent = '7 لاعبين كحد أدنى';
+      } else if (mafiaState.phase === 'night') {
+        pBadge.textContent = `الليل ${mafiaState.round}`;
+        cIcon.textContent = '🌑'; cTitle.textContent = `ليل ${mafiaState.round}`; cSub.textContent = 'الكل مغمّض';
+      } else if (mafiaState.phase === 'day') {
+        pBadge.textContent = `النهار ${mafiaState.round} · نقاش`;
+        cIcon.textContent = '☀️'; cTitle.textContent = `نهار ${mafiaState.round}`; cSub.textContent = 'وقت السوالف';
+      } else if (mafiaState.phase === 'vote') {
+        pBadge.textContent = `التصويت · نهار ${mafiaState.round}`;
+        cIcon.textContent = '⚖️'; cTitle.textContent = 'التصويت'; cSub.textContent = 'اختر مشتبه به';
+      } else {
+        pBadge.textContent = 'انتهت اللعبة';
+        cIcon.textContent = mafiaState.winner === 'good' ? '🏆' : '🔪';
+        cTitle.textContent = mafiaState.winner === 'good' ? 'فاز الصالحون!' : 'فازت المافيا!';
+        cSub.textContent = 'انتهت الجولة';
+      }
+
+      // Secret Role Card (Anti-Cheat)
+      const me = mafiaMe();
+      const card = $('mafia-my-card');
+      const sNote = $('mafia-my-secret-note');
+      if (card) {
+        if (!mafiaState.started || !me || !me.role) {
+          card.innerHTML = '<div class="text-2xl">🃏</div><div class="text-xs font-bold text-purple-200/80 mt-1">لم تُوزَّع الأوراق بعد</div>';
+        } else if (!mafiaState.cardRevealed) {
+          card.innerHTML = '<div class="text-3xl">🔒</div><div class="text-xs font-extrabold text-amber-200 mt-1">بطاقتك مخفية</div><div class="text-[10px] text-purple-200/70">اضغط "إظهار / إخفاء" لمشاهدة دورك</div>';
+        } else {
+          const rm = mafiaRoleMeta(me.role);
+          const colorCls = rm.team === 'evil' ? 'text-rose-300' : 'text-emerald-300';
+          card.innerHTML = `<div class="text-3xl">${rm.icon}</div><div class="text-sm font-extrabold ${colorCls} mt-1">${escapeHtml(rm.label)}</div><div class="text-[10.5px] text-purple-100/80 mt-1">${escapeHtml(rm.desc)}</div>`;
+        }
+      }
+      if (sNote) {
+        if (mafiaState.sheikhNotes.length && me && me.role === 'sheikh') {
+          sNote.classList.remove('hidden');
+          sNote.textContent = 'كشفك الأخير: ' + mafiaState.sheikhNotes[mafiaState.sheikhNotes.length - 1];
+        } else {
+          sNote.classList.add('hidden');
+        }
+      }
+
+      // Chat box + silence enforcement
+      const chatLog = $('mafia-chat-log');
+      if (chatLog) {
+        chatLog.innerHTML = mafiaState.chat.map(c => c.system
+          ? `<div class="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/20 text-amber-200 font-bold text-center">${escapeHtml(c.text)}</div>`
+          : `<div class="px-2 py-1 rounded-lg bg-black/30 border border-white/[0.06]"><strong class="text-violet-300">${escapeHtml(c.sender)}:</strong> <span class="text-white/90">${escapeHtml(c.text)}</span></div>`
+        ).join('') || '<p class="text-purple-200/45 text-center py-4">لا توجد رسائل بعد</p>';
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+      const canChat = !mafiaState.started || (me && me.alive && !me.silenced && mafiaState.phase !== 'night');
+      const ci = $('mafia-chat-input'), cb = $('btn-mafia-send-chat'), cs = $('mafia-chat-state');
+      if (ci && cb && cs) {
+        ci.disabled = !canChat;
+        cb.disabled = !canChat;
+        cs.textContent = me && me.silenced ? '🔇 مسكّت هذا النهار' : (mafiaState.phase === 'night' ? '🌙 الليل (صمت)' : (me && !me.alive ? '☠️ خرجت من اللعبة' : 'مفتوح'));
+      }
+
+      // Action Bar & Result Box
+      const actBar = $('mafia-action-bar'), actPrompt = $('mafia-action-prompt'), actBtns = $('mafia-action-buttons'), skipBtn = $('btn-mafia-skip');
+      const resBox = $('mafia-result-box');
+      if (mafiaState.phase === 'end') {
+        actBar.classList.add('hidden');
+        resBox.classList.remove('hidden');
+        $('mafia-result-title').textContent = mafiaState.winner === 'good' ? '🏆 فاز الصالحون وتم كشف المافيا!' : '🔪 فازت المافيا وسيطرت على المجلس!';
+        $('mafia-reveal-list').innerHTML = mafiaState.players.map(p => {
+          const rm = mafiaRoleMeta(p.role);
+          return `<div class="px-2.5 py-1.5 rounded-lg bg-black/35 border border-white/10 flex items-center justify-between gap-2"><span>${escapeHtml(p.name)}</span><span class="font-bold ${rm.team === 'evil' ? 'text-rose-300' : 'text-emerald-300'}">${rm.icon} ${escapeHtml(rm.label)}</span></div>`;
+        }).join('');
+      } else {
+        resBox.classList.add('hidden');
+        renderMafiaActions(actBar, actPrompt, actBtns, skipBtn);
+      }
+
+      // Mic link in online mode
+      const micBtn = $('btn-mafia-mic');
+      if (micBtn) {
+        if (mafiaState.mode === 'online' && mafiaState.roomCode) {
+          micBtn.href = `https://meet.jit.si/Saffana-Mafia-${encodeURIComponent(mafiaState.roomCode)}`;
+          micBtn.classList.remove('hidden');
+        } else {
+          micBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderMafiaActions(actBar, actPrompt, actBtns, skipBtn) {
+      const me = mafiaMe();
+      actBtns.innerHTML = '';
+      skipBtn.classList.add('hidden');
+      if (!mafiaState.started || !me || !me.alive) {
+        actBar.classList.add('hidden');
+        return;
+      }
+      const aliveOthers = mafiaState.players.filter(p => p.alive && p.id !== me.id);
+      if (mafiaState.phase === 'night') {
+        if (me.role === mafiaState.nightStep) {
+          actBar.classList.remove('hidden');
+          const targets = me.role === 'doctor' ? mafiaState.players.filter(p => p.alive) : aliveOthers;
+          const labels = {
+            killer: '🔪 اختر ضحية الاغتيال الليلة:',
+            silencer: '🤫 اختر لاعب تسكّته بالنهار:',
+            doctor: '🩺 اختر لاعب تحميه الليلة:',
+            sheikh: '👳 اختر لاعب تكشف حقيقته:'
+          };
+          actPrompt.textContent = labels[me.role] || 'اختر هدفك:';
+          targets.forEach(t => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'px-3 py-1.5 rounded-xl bg-violet-600/80 hover:bg-amber-500 hover:text-black text-[11px] font-extrabold text-white cursor-pointer transition';
+            b.textContent = t.name + (t.id === me.id ? ' (أنت)' : '');
+            b.onclick = () => mafiaSubmitNightAction(me.role, t.id);
+            actBtns.appendChild(b);
+          });
+        } else {
+          actBar.classList.remove('hidden');
+          actPrompt.textContent = '🌙 أنت مغمض عيونك الآن... انتظر دورك أو طلوع الصبح!';
+        }
+      } else if (mafiaState.phase === 'day') {
+        actBar.classList.remove('hidden');
+        actPrompt.textContent = me.silenced ? '🔇 أنت مسكّت هذا النهار! تقدر تسمع وتنتظر التصويت.' : '☀️ وقت النقاش والسوالف! لما تجهزون اضغطوا الانتقال للتصويت.';
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-black cursor-pointer';
+        b.textContent = 'الانتقال للتصويت ⚖️';
+        b.onclick = () => mafiaEnterVote();
+        actBtns.appendChild(b);
+      } else if (mafiaState.phase === 'vote') {
+        actBar.classList.remove('hidden');
+        actPrompt.textContent = '⚖️ صوّت لطرد اللاعب اللي تشك إنه مافيا:';
+        aliveOthers.forEach(t => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-[11px] font-extrabold text-white cursor-pointer';
+          b.textContent = `طرد ${t.name}`;
+          b.onclick = () => mafiaCastVote(t.id);
+          actBtns.appendChild(b);
+        });
+        skipBtn.classList.remove('hidden');
+      } else {
+        actBar.classList.add('hidden');
+      }
+    }
+
+    function startMafiaSolo() {
+      const picked = $('mafia-role-pick')?.value || 'random';
+      const deck = mafiaBuildDeck(7, picked);
+      const myName = currentUserProfile?.name || currentUser?.displayName || 'أنت';
+      const botNames = mafiaShuffle(MAFIA_BOT_NAMES).slice(0, 6);
+      mafiaState.mode = 'solo';
+      mafiaState.started = true;
+      mafiaState.winner = null;
+      mafiaState.round = 1;
+      mafiaState.cardRevealed = true;
+      mafiaState.sheikhNotes = [];
+      mafiaState.chat = [];
+      mafiaState.myPlayerId = 'p0';
+      mafiaState.players = [
+        { id: 'p0', name: myName, uid: currentUser?.uid || 'me', isBot: false, role: deck[0], alive: true, silenced: false },
+        ...botNames.map((nm, i) => ({ id: 'p' + (i + 1), name: nm, uid: 'bot' + i, isBot: true, role: deck[i + 1], alive: true, silenced: false }))
+      ];
+      mafiaState.lastActions = { kill: null, silence: null, save: null, inspect: null };
+      mafiaState.phase = 'night';
+      mafiaState.nightStep = 'killer';
+      const myRole = mafiaRoleMeta(deck[0]);
+      mafiaAddChat('الحكم AI', `توزعت الأوراق! دورك السري ظهر في البطاقة على اليسار.`, true);
+      showToast(`دورك السري: ${myRole.label} ${myRole.icon}`, 'info');
+      renderMafia();
+      mafiaRunNightStepSolo();
+    }
+
+    function mafiaRunNightStepSolo() {
+      if (mafiaState.phase !== 'night') return;
+      const order = ['killer', 'silencer', 'doctor', 'sheikh'];
+      const step = mafiaState.nightStep;
+      const actor = mafiaState.players.find(p => p.role === step && p.alive);
+      if (!actor) {
+        mafiaAdvanceNightSolo();
+        return;
+      }
+      const lineMap = {
+        killer: 'حلّ الليل يا أهل المجلس، الكل يسكّر... يا مافيا القتل، افتحوا واختاروا الضحية!',
+        silencer: 'سكّروا يا مافيا القتل... يا مافيا التسكيت، افتحوا واختاروا مين بدكم تسكّتوا الصبح!',
+        doctor: 'سكّروا يا مافيا التسكيت... يا طبيب، افتح واختار شخص تحميه الليلة!',
+        sheikh: 'سكّر يا طبيب... يا شيخ الصالحين، افتح واختار شخص تكشف حقيقته!'
+      };
+      mafiaSpeak(lineMap[step]);
+      renderMafia();
+      if (actor.isBot) {
+        setTimeout(() => {
+          if (mafiaState.phase !== 'night' || mafiaState.nightStep !== step) return;
+          const pool = step === 'doctor'
+            ? mafiaState.players.filter(p => p.alive)
+            : mafiaState.players.filter(p => p.alive && p.id !== actor.id && (step === 'killer' || step === 'silencer' ? (p.role !== 'killer' && p.role !== 'silencer') : true));
+          const choice = pool[Math.floor(Math.random() * pool.length)] || mafiaState.players.find(p => p.alive);
+          mafiaSubmitNightAction(step, choice.id);
+        }, 1250);
+      }
+    }
+
+    function mafiaSubmitNightAction(role, targetId) {
+      if (role === 'killer') mafiaState.lastActions.kill = targetId;
+      if (role === 'silencer') mafiaState.lastActions.silence = targetId;
+      if (role === 'doctor') mafiaState.lastActions.save = targetId;
+      if (role === 'sheikh') {
+        mafiaState.lastActions.inspect = targetId;
+        const t = mafiaState.players.find(p => p.id === targetId);
+        const me = mafiaMe();
+        if (t && me && me.role === 'sheikh') {
+          const isEvil = t.role === 'killer' || t.role === 'silencer';
+          const note = `${t.name}: ${isEvil ? '⚠️ من المافيا!' : '✅ صالح بريء'}`;
+          mafiaState.sheikhNotes.push(note);
+          showToast(note, isEvil ? 'error' : 'success');
+        }
+      }
+      if (mafiaState.mode === 'online' && mafiaState.onlineId) {
+        mafiaPushOnlineNight(role, targetId);
+        return;
+      }
+      mafiaAdvanceNightSolo();
+    }
+
+    function mafiaAdvanceNightSolo() {
+      const order = ['killer', 'silencer', 'doctor', 'sheikh'];
+      const nextIdx = order.indexOf(mafiaState.nightStep) + 1;
+      if (nextIdx < order.length) {
+        mafiaState.nightStep = order[nextIdx];
+        mafiaRunNightStepSolo();
+        return;
+      }
+      mafiaResolveDawn();
+    }
+
+    function mafiaResolveDawn() {
+      mafiaState.players.forEach(p => { p.silenced = false; });
+      const { kill, silence, save } = mafiaState.lastActions;
+      let msg = 'طلع الصبح... افتحوا عيونكم! ';
+      if (kill && kill !== save) {
+        const victim = mafiaState.players.find(p => p.id === kill);
+        if (victim) {
+          victim.alive = false;
+          msg += `للأسف تم اغتيال ${victim.name} البارحة! `;
+        }
+      } else if (kill && kill === save) {
+        msg += 'الطبيب أنقذ الضحية ببطولة وما مات أحد الليلة! ';
+      } else {
+        msg += 'ليلة هادئة وما مات أحد! ';
+      }
+      if (silence) {
+        const sp = mafiaState.players.find(p => p.id === silence && p.alive);
+        if (sp) {
+          sp.silenced = true;
+          msg += `وتم تسكيت ${sp.name} عن الكلام هذا النهار.`;
+        }
+      }
+      mafiaState.lastActions = { kill: null, silence: null, save: null, inspect: null };
+      const w = mafiaCheckWinner();
+      if (w) {
+        mafiaState.winner = w;
+        mafiaState.phase = 'end';
+        mafiaAddChat('الحكم AI', msg + (w === 'good' ? ' فاز الصالحون!' : ' فازت المافيا!'), true);
+        mafiaSpeak(msg + (w === 'good' ? ' مبروك، فاز الصالحون!' : ' فازت المافيا!'));
+        renderMafia();
+        return;
+      }
+      mafiaState.phase = 'day';
+      mafiaAddChat('الحكم AI', msg, true);
+      mafiaSpeak(msg);
+      renderMafia();
+
+      if (mafiaState.mode === 'solo') {
+        const bots = mafiaShuffle(mafiaState.players.filter(p => p.alive && p.isBot && !p.silenced)).slice(0, 2);
+        const lines = ['والله الوضع مشبوه، خلونا نركز!', 'أنا بحكي نراقب اللي ساكت كثير.', 'شكل المافيا بتلعب بذكاء الليلة.', 'يا جماعة لا تصوّتوا بعجلة!'];
+        bots.forEach((b, i) => setTimeout(() => {
+          if (mafiaState.phase !== 'day') return;
+          mafiaAddChat(b.name, lines[Math.floor(Math.random() * lines.length)]);
+          renderMafia();
+        }, 900 + i * 1100));
+      }
+    }
+
+    function mafiaEnterVote() {
+      mafiaState.phase = 'vote';
+      mafiaSpeak('انتهى وقت النقاش! كل واحد يصوّت الآن على الشخص اللي يشك إنه مافيا.');
+      mafiaAddChat('الحكم AI', 'بدأ التصويت لطرد مشتبه به!', true);
+      renderMafia();
+    }
+
+    function mafiaCastVote(targetId) {
+      if (mafiaState.mode === 'online' && mafiaState.onlineId) {
+        mafiaPushOnlineVote(targetId);
+        return;
+      }
+      const counts = {};
+      if (targetId) counts[targetId] = 1;
+      mafiaState.players.filter(p => p.alive && p.isBot).forEach(b => {
+        const pool = mafiaState.players.filter(p => p.alive && p.id !== b.id && (b.role === 'killer' || b.role === 'silencer' ? p.role !== 'killer' && p.role !== 'silencer' : true));
+        if (pool.length && Math.random() > 0.15) {
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          counts[pick.id] = (counts[pick.id] || 0) + 1;
+        }
+      });
+      let outId = null, maxV = 0;
+      for (const [id, c] of Object.entries(counts)) {
+        if (c > maxV) { maxV = c; outId = id; }
+      }
+      if (outId) {
+        const p = mafiaState.players.find(x => x.id === outId);
+        if (p) {
+          p.alive = false;
+          const msg = `قرّر المجلس طرد ${p.name}!`;
+          mafiaAddChat('الحكم AI', msg, true);
+          mafiaSpeak(msg);
+        }
+      } else {
+        mafiaAddChat('الحكم AI', 'تعادل بالتصويت وما انطرد أحد.', true);
+        mafiaSpeak('تعادل بالتصويت وما انطرد أحد.');
+      }
+      const w = mafiaCheckWinner();
+      if (w) {
+        mafiaState.winner = w;
+        mafiaState.phase = 'end';
+        mafiaSpeak(w === 'good' ? 'فاز الصالحون وتم كشف المافيا!' : 'فازت المافيا!');
+        renderMafia();
+        return;
+      }
+      mafiaState.round++;
+      mafiaState.phase = 'night';
+      mafiaState.nightStep = 'killer';
+      setTimeout(() => mafiaRunNightStepSolo(), 1200);
+    }
+
+    // --- ONLINE ROOM SYNC (reuses chessGames collection with gameType: 'mafia') ---
+    async function mafiaCreateOnlineRoom() {
+      if (!currentUser) return showToast('سجّل دخولك أولاً', 'error');
+      const code = 'M' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const meName = currentUserProfile?.name || currentUser.displayName || 'طالب';
+      const players = [{ id: currentUser.uid, uid: currentUser.uid, name: meName, isBot: false, role: '', alive: true, silenced: false }];
+      const docRef = await db.collection('chessGames').add({
+        gameType: 'mafia',
+        roomCode: code,
+        hostUid: currentUser.uid,
+        playersJson: JSON.stringify(players),
+        phase: 'lobby',
+        round: 0,
+        nightStep: 'killer',
+        lastActionsJson: JSON.stringify({ kill: null, silence: null, save: null, inspect: null }),
+        votesJson: JSON.stringify({}),
+        chatJson: JSON.stringify([{ sender: 'الحكم AI', text: `تم فتح غرفة المجلس (${code}). شارك الكود مع رفقاتك!`, system: true, t: Date.now() }]),
+        winner: '',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      mafiaState.mode = 'online';
+      mafiaState.roomCode = code;
+      mafiaState.onlineId = docRef.id;
+      mafiaState.isHost = true;
+      mafiaState.myPlayerId = currentUser.uid;
+      mafiaAttachOnlineListener(docRef.id);
+      showToast(`تم إنشاء غرفة مافيا بكود: ${code}`, 'success');
+    }
+
+    async function mafiaJoinOnlineRoom() {
+      if (!currentUser) return showToast('سجّل دخولك أولاً', 'error');
+      const code = ($('mafia-join-code')?.value || '').trim().toUpperCase();
+      if (!code) return showToast('اكتب كود الغرفة', 'error');
+      const snap = await db.collection('chessGames').where('gameType', '==', 'mafia').where('roomCode', '==', code).limit(1).get();
+      if (snap.empty) return showToast('ما لقينا غرفة بهذا الكود', 'error');
+      const d = snap.docs[0];
+      const data = d.data();
+      const players = JSON.parse(data.playersJson || '[]');
+      if (!players.some(p => p.uid === currentUser.uid)) {
+        if (data.phase !== 'lobby') return showToast('اللعبة بدأت بالفعل بهذه الغرفة', 'error');
+        if (players.length >= 12) return showToast('الغرفة ممتلئة (12 لاعب)', 'error');
+        players.push({ id: currentUser.uid, uid: currentUser.uid, name: currentUserProfile?.name || currentUser.displayName || 'طالب', isBot: false, role: '', alive: true, silenced: false });
+        await d.ref.update({ playersJson: JSON.stringify(players), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      }
+      mafiaState.mode = 'online';
+      mafiaState.roomCode = code;
+      mafiaState.onlineId = d.id;
+      mafiaState.isHost = data.hostUid === currentUser.uid;
+      mafiaState.myPlayerId = currentUser.uid;
+      mafiaAttachOnlineListener(d.id);
+      showToast(`انضممت لغرفة المجلس (${code})`, 'success');
+    }
+
+    function mafiaAttachOnlineListener(id) {
+      if (mafiaState.unsub) mafiaState.unsub();
+      mafiaState.unsub = db.collection('chessGames').doc(id).onSnapshot(doc => {
+        if (!doc.exists) return;
+        const data = doc.data();
+        mafiaState.roomCode = data.roomCode || '';
+        mafiaState.isHost = data.hostUid === currentUser?.uid;
+        mafiaState.players = JSON.parse(data.playersJson || '[]');
+        mafiaState.phase = data.phase || 'lobby';
+        mafiaState.started = mafiaState.phase !== 'lobby';
+        mafiaState.round = data.round || 0;
+        mafiaState.nightStep = data.nightStep || 'killer';
+        mafiaState.lastActions = JSON.parse(data.lastActionsJson || '{"kill":null,"silence":null,"save":null,"inspect":null}');
+        mafiaState.chat = JSON.parse(data.chatJson || '[]');
+        mafiaState.winner = data.winner || null;
+
+        const rb = $('mafia-room-badge');
+        if (rb) { rb.textContent = `ROOM: ${mafiaState.roomCode} (${mafiaState.players.length})`; rb.classList.remove('hidden'); }
+        $('btn-mafia-fill-bots')?.classList.toggle('hidden', !(mafiaState.isHost && mafiaState.phase === 'lobby' && mafiaState.players.length < 7));
+        $('btn-mafia-launch-online')?.classList.toggle('hidden', !(mafiaState.isHost && mafiaState.phase === 'lobby' && mafiaState.players.length >= 7));
+        renderMafia();
+      });
+    }
+
+    async function mafiaFillBotsOnline() {
+      if (!mafiaState.onlineId || !mafiaState.isHost) return;
+      const needed = Math.max(0, 7 - mafiaState.players.length);
+      const used = new Set(mafiaState.players.map(p => p.name));
+      const pool = mafiaShuffle(MAFIA_BOT_NAMES).filter(n => !used.has(n)).slice(0, needed);
+      const updated = [...mafiaState.players, ...pool.map((nm, i) => ({ id: 'bot_' + Date.now() + '_' + i, uid: 'bot_' + i, name: nm, isBot: true, role: '', alive: true, silenced: false }))];
+      await db.collection('chessGames').doc(mafiaState.onlineId).update({
+        playersJson: JSON.stringify(updated),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    async function mafiaLaunchOnline() {
+      if (!mafiaState.onlineId || !mafiaState.isHost || mafiaState.players.length < 7) return;
+      const deck = mafiaBuildDeck(mafiaState.players.length, 'random');
+      const assigned = mafiaState.players.map((p, i) => ({ ...p, role: deck[i], alive: true, silenced: false }));
+      const chat = [...mafiaState.chat, { sender: 'الحكم AI', text: 'توزعت الأوراق عشوائياً! كل لاعب يكشف بطاقته لنفسه فقط. حلّ الليل!', system: true, t: Date.now() }];
+      await db.collection('chessGames').doc(mafiaState.onlineId).update({
+        playersJson: JSON.stringify(assigned),
+        phase: 'night',
+        round: 1,
+        nightStep: 'killer',
+        lastActionsJson: JSON.stringify({ kill: null, silence: null, save: null, inspect: null }),
+        votesJson: JSON.stringify({}),
+        chatJson: JSON.stringify(chat.slice(-60)),
+        winner: '',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      mafiaSpeak('توزعت الأوراق! حلّ الليل يا أهل المجلس... يا مافيا القتل افتحوا واختاروا الضحية!');
+    }
+
+    async function mafiaPushOnlineNight(role, targetId) {
+      const ref = db.collection('chessGames').doc(mafiaState.onlineId);
+      const order = ['killer', 'silencer', 'doctor', 'sheikh'];
+      const la = { ...mafiaState.lastActions };
+      if (role === 'killer') la.kill = targetId;
+      if (role === 'silencer') la.silence = targetId;
+      if (role === 'doctor') la.save = targetId;
+      if (role === 'sheikh') la.inspect = targetId;
+      let nextIdx = order.indexOf(role) + 1;
+      while (nextIdx < order.length && !mafiaState.players.some(p => p.role === order[nextIdx] && p.alive)) nextIdx++;
+      if (nextIdx >= order.length) {
+        mafiaState.lastActions = la;
+        mafiaResolveDawn();
+        await ref.update({
+          playersJson: JSON.stringify(mafiaState.players),
+          phase: mafiaState.phase,
+          nightStep: 'killer',
+          lastActionsJson: JSON.stringify({ kill: null, silence: null, save: null, inspect: null }),
+          chatJson: JSON.stringify(mafiaState.chat.slice(-60)),
+          winner: mafiaState.winner || '',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } else {
+        await ref.update({
+          nightStep: order[nextIdx],
+          lastActionsJson: JSON.stringify(la),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+    }
+
+    async function mafiaPushOnlineVote(targetId) {
+      const ref = db.collection('chessGames').doc(mafiaState.onlineId);
+      const snap = await ref.get();
+      if (!snap.exists) return;
+      const data = snap.data();
+      const votes = JSON.parse(data.votesJson || '{}');
+      votes[mafiaState.myPlayerId] = targetId || 'skip';
+      const aliveHumans = mafiaState.players.filter(p => p.alive && !p.isBot).length;
+      if (Object.keys(votes).length >= Math.max(1, aliveHumans)) {
+        const counts = {};
+        Object.values(votes).forEach(v => { if (v && v !== 'skip') counts[v] = (counts[v] || 0) + 1; });
+        let outId = null, maxV = 0;
+        for (const [id, c] of Object.entries(counts)) { if (c > maxV) { maxV = c; outId = id; } }
+        if (outId) {
+          const p = mafiaState.players.find(x => x.id === outId);
+          if (p) { p.alive = false; mafiaAddChat('الحكم AI', `قرّر المجلس طرد ${p.name}!`, true); }
+        }
+        const w = mafiaCheckWinner();
+        await ref.update({
+          playersJson: JSON.stringify(mafiaState.players),
+          phase: w ? 'end' : 'night',
+          round: w ? mafiaState.round : mafiaState.round + 1,
+          nightStep: 'killer',
+          votesJson: JSON.stringify({}),
+          chatJson: JSON.stringify(mafiaState.chat.slice(-60)),
+          winner: w || '',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } else {
+        await ref.update({ votesJson: JSON.stringify(votes), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        showToast('تم تسجيل صوتك!', 'success');
+      }
+    }
+
+    // Event bindings
+    $('mafia-mode')?.addEventListener('change', e => {
+      mafiaState.mode = e.target.value;
+      $('mafia-online-bar')?.classList.toggle('hidden', mafiaState.mode !== 'online');
+      $('mafia-role-pick')?.classList.toggle('hidden', mafiaState.mode === 'online');
+      $('btn-mafia-start')?.classList.toggle('hidden', mafiaState.mode === 'online');
+      renderMafia();
+    });
+    $('btn-mafia-voice-toggle')?.addEventListener('click', () => {
+      mafiaState.voiceOn = !mafiaState.voiceOn;
+      $('btn-mafia-voice-toggle').textContent = mafiaState.voiceOn ? '🔊 صوت الحكم: شغال' : '🔇 صوت الحكم: صامت';
+      if (!mafiaState.voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+    $('btn-mafia-peek')?.addEventListener('click', () => {
+      mafiaState.cardRevealed = !mafiaState.cardRevealed;
+      renderMafia();
+    });
+    $('btn-mafia-start')?.addEventListener('click', startMafiaSolo);
+    $('btn-mafia-replay')?.addEventListener('click', () => {
+      if (mafiaState.mode === 'solo') startMafiaSolo();
+      else if (mafiaState.isHost) mafiaLaunchOnline();
+    });
+    $('btn-mafia-skip')?.addEventListener('click', () => mafiaCastVote(null));
+    $('btn-mafia-create-room')?.addEventListener('click', mafiaCreateOnlineRoom);
+    $('btn-mafia-join-room')?.addEventListener('click', mafiaJoinOnlineRoom);
+    $('btn-mafia-fill-bots')?.addEventListener('click', mafiaFillBotsOnline);
+    $('btn-mafia-launch-online')?.addEventListener('click', mafiaLaunchOnline);
+    $('btn-mafia-send-chat')?.addEventListener('click', async () => {
+      const txt = ($('mafia-chat-input')?.value || '').trim();
+      if (!txt) return;
+      const me = mafiaMe();
+      if (mafiaState.started && me && (me.silenced || !me.alive || mafiaState.phase === 'night')) return;
+      $('mafia-chat-input').value = '';
+      mafiaAddChat(me?.name || currentUserProfile?.name || 'لاعب', txt);
+      renderMafia();
+      if (mafiaState.mode === 'online' && mafiaState.onlineId) {
+        try {
+          await db.collection('chessGames').doc(mafiaState.onlineId).update({
+            chatJson: JSON.stringify(mafiaState.chat.slice(-60)),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch {}
+      }
+    });
+    $('mafia-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-mafia-send-chat')?.click(); });
 
     // --- A) POMODORO TIMER & STOPWATCH ---
     let pomoSec = 25 * 60, pomoBaseSec = 25 * 60, pomoInt = null;
