@@ -1547,7 +1547,7 @@
 
     // ==================== ARABIC AI ASSISTANT (GEMINI + HISTORY + FILES + PDF EXPORT) ====================
     // ضع رابط Cloudflare Worker هنا لاحقاً ليعمل المساعد لجميع الطلاب بدون مفتاح
-    const AI_WORKER_URL = "";
+    const AI_WORKER_URL = "https://saffana-ai.feda17-1-2011.workers.dev";
     const AI_KEY_STORAGE = 'saffana_gemini_api_key';
     const AI_SESSIONS_KEY = 'saffana_ai_sessions_v1';
     let aiSessions = [];
@@ -1781,7 +1781,11 @@
           res = await fetch(AI_WORKER_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: aiHistory.slice(-10) })
+            body: JSON.stringify({
+              contents: aiHistory.slice(-10),
+              studentId: currentUser?.studentId || currentUser?.uid || '10A',
+              studentName: currentUser?.name || ''
+            })
           });
         } else {
           res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
