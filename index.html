@@ -698,16 +698,27 @@
           <p class="text-[11px] text-center text-purple-200/60">🪜 سلم يصعدك للأعلى · 🐍 حية تنزلك للأسفل · أول من يصل 100 يفوز!</p>
         </div>
 
-        <!-- 4) XO (TIC-TAC-TOE) -->
-        <div id="game-xo" class="hidden max-w-sm mx-auto space-y-3 text-center">
-          <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <select id="xo-mode" class="dark-input rounded-xl px-3 py-1.5 text-xs">
-              <option value="hard">ضد AI (صعب)</option>
-              <option value="easy">ضد AI (سهل)</option>
-              <option value="2p">لاعبين</option>
-            </select>
-            <button type="button" id="btn-xo-reset" class="px-3 py-1.5 rounded-xl bg-violet-600/40 hover:bg-violet-600/60 text-xs font-bold text-white cursor-pointer">إعادة</button>
+        <!-- 4) XO (TIC-TAC-TOE: AI + 2P + ONLINE CLASSMATES) -->
+        <div id="game-xo" class="hidden max-w-md mx-auto space-y-3 text-center">
+          <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <select id="xo-mode" class="dark-input rounded-xl px-3 py-1.5 text-xs">
+                <option value="hard">ضد AI (صعب)</option>
+                <option value="easy">ضد AI (سهل)</option>
+                <option value="2p">لاعبين (نفس الجهاز)</option>
+                <option value="online">أونلاين (تحدّي طالب)</option>
+              </select>
+              <button type="button" id="btn-xo-reset" class="px-3 py-1.5 rounded-xl bg-violet-600/45 hover:bg-violet-600/65 text-xs font-bold text-white cursor-pointer">جولة جديدة</button>
+            </div>
+            <div id="xo-online-bar" class="hidden pt-2 border-t border-white/[0.08] flex flex-wrap items-center gap-2">
+              <select id="xo-opponent-select" class="dark-input flex-1 min-w-[150px] rounded-xl px-3 py-1.5 text-xs">
+                <option value="">اختر طالباً لتحدّيه...</option>
+              </select>
+              <button type="button" id="btn-xo-challenge" class="px-3.5 py-1.5 rounded-xl bg-emerald-600/45 hover:bg-emerald-600/65 border border-emerald-400/35 text-xs font-extrabold text-white cursor-pointer">إرسال تحدّي ⚔️</button>
+            </div>
           </div>
+          <div id="xo-incoming-wrap" class="space-y-2"></div>
+          <p id="xo-players-label" class="hidden text-[11px] text-purple-200/75 font-bold"></p>
           <p id="xo-status" class="text-sm font-extrabold text-sky-200">دور X</p>
           <div id="xo-board" class="grid grid-cols-3 gap-2.5 max-w-[300px] mx-auto" dir="ltr"></div>
           <div class="text-xs text-purple-200/70 flex justify-center gap-5 pt-1">
@@ -3296,8 +3307,12 @@
       renderSw();
     });
 
-    // --- B) XO (TIC-TAC-TOE WITH MINIMAX AI) ---
-    const xoState = { built: false, board: Array(9).fill(''), turn: 'X', over: false, score: { X: 0, D: 0, O: 0 } };
+    // --- B) XO (TIC-TAC-TOE: MINIMAX AI + 2P + ONLINE CLASSMATES) ---
+    const xoState = {
+      built: false, board: Array(9).fill(''), turn: 'X', over: false,
+      score: { X: 0, D: 0, O: 0 },
+      onlineGameId: null, mySymbol: 'X', xName: 'X', oName: 'O', unsubOnline: null
+    };
     const XO_WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
     function xoWinner(b) {
       for (const [a,c,d] of XO_WINS) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
@@ -3334,11 +3349,40 @@
           if (sc > best) { best = sc; pick = i; }
         }
       }
-      xoPlayCell(pick);
+      xoPlayCell(pick, false);
     }
-    function xoPlayCell(i) {
+    function populateXoOpponents() {
+      const sel = $('xo-opponent-select');
+      if (!sel) return;
+      const others = allUsers.filter(u => u.uid !== currentUser?.uid);
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">اختر طالباً لتحدّيه...</option>' +
+        others.map(u => `<option value="${escapeHtml(u.uid)}">${escapeHtml(u.name || 'طالب')} (${escapeHtml(u.studentId || '')})</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+    function updateXoStatusText(w) {
+      if (w) {
+        if (w === 'D') $('xo-status').textContent = 'تعادل! 🤝';
+        else {
+          const wName = $('xo-mode').value === 'online' ? (w === 'X' ? xoState.xName : xoState.oName) : w;
+          $('xo-status').textContent = `الفائز: ${wName} (${w}) 🎉`;
+        }
+      } else {
+        const turnName = $('xo-mode').value === 'online' ? (xoState.turn === 'X' ? xoState.xName : xoState.oName) : xoState.turn;
+        $('xo-status').textContent = `دور ${turnName}${ $('xo-mode').value === 'online' ? ` (${xoState.turn})` : '' }`;
+      }
+      const pl = $('xo-players-label');
+      if (pl) {
+        if ($('xo-mode').value === 'online' && xoState.onlineGameId) {
+          pl.textContent = `X: ${xoState.xName}  ·  O: ${xoState.oName}  (أنت: ${xoState.mySymbol})`;
+          pl.classList.remove('hidden');
+        } else pl.classList.add('hidden');
+      }
+    }
+    async function xoPlayCell(i, isOnlineMove = false) {
       if (xoState.over || xoState.board[i]) return;
       xoState.board[i] = xoState.turn;
+      playChessSound('move');
       const w = xoWinner(xoState.board);
       if (w) {
         xoState.over = true;
@@ -3346,29 +3390,150 @@
         $('xo-score-x').textContent = xoState.score.X;
         $('xo-score-d').textContent = xoState.score.D;
         $('xo-score-o').textContent = xoState.score.O;
-        $('xo-status').textContent = w === 'D' ? 'تعادل!' : `الفائز: ${w} 🎉`;
       } else {
         xoState.turn = xoState.turn === 'X' ? 'O' : 'X';
-        $('xo-status').textContent = `دور ${xoState.turn}`;
       }
+      updateXoStatusText(w);
       renderXO();
-      if (!xoState.over && xoState.turn === 'O' && $('xo-mode').value !== '2p') setTimeout(xoAiMove, 260);
+      if (isOnlineMove && xoState.onlineGameId) {
+        try {
+          await db.collection('chessGames').doc(xoState.onlineGameId).update({
+            boardJson: JSON.stringify(xoState.board),
+            turn: xoState.turn,
+            winner: w || '',
+            score: xoState.score,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch {}
+        return;
+      }
+      if (!xoState.over && xoState.turn === 'O' && ($('xo-mode').value === 'easy' || $('xo-mode').value === 'hard')) {
+        setTimeout(xoAiMove, 260);
+      }
     }
     function renderXO() {
       const box = $('xo-board');
+      if (!box) return;
       box.innerHTML = xoState.board.map((v, i) => `<button type="button" data-xo="${i}" class="h-24 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-4xl font-extrabold cursor-pointer ${v === 'X' ? 'text-violet-300' : 'text-emerald-300'}">${v}</button>`).join('');
       box.querySelectorAll('[data-xo]').forEach(btn => btn.addEventListener('click', () => {
-        if (xoState.turn === 'O' && $('xo-mode').value !== '2p') return;
-        xoPlayCell(Number(btn.dataset.xo));
+        const mode = $('xo-mode').value;
+        if (xoState.over) return;
+        if ((mode === 'easy' || mode === 'hard') && xoState.turn === 'O') return;
+        if (mode === 'online') {
+          if (!xoState.onlineGameId) return showToast('ابعت أو اقبل تحدّي أولاً', 'error');
+          if (xoState.turn !== xoState.mySymbol) return showToast('مش دورك هسا!', 'info');
+          xoPlayCell(Number(btn.dataset.xo), true);
+          return;
+        }
+        xoPlayCell(Number(btn.dataset.xo), false);
       }));
     }
-    function initXO() {
-      xoState.built = true; xoState.board = Array(9).fill(''); xoState.turn = 'X'; xoState.over = false;
-      $('xo-status').textContent = 'دور X';
+    function subscribeXoOnline() {
+      if (xoState.unsubOnline || !currentUser) return;
+      xoState.unsubOnline = db.collection('chessGames')
+        .where('players', 'array-contains', currentUser.uid)
+        .onSnapshot(snap => {
+          const wrap = $('xo-incoming-wrap');
+          const pending = [];
+          snap.docs.forEach(d => {
+            const g = { id: d.id, ...d.data() };
+            if (g.gameType !== 'xo') return;
+            if (g.status === 'pending' && g.toUid === currentUser.uid) pending.push(g);
+            if (g.status === 'active' && xoState.onlineGameId === g.id) {
+              try { xoState.board = JSON.parse(g.boardJson); } catch {}
+              xoState.turn = g.turn || 'X';
+              xoState.mySymbol = g.xUid === currentUser.uid ? 'X' : 'O';
+              xoState.xName = g.xName || 'X';
+              xoState.oName = g.oName || 'O';
+              xoState.over = Boolean(g.winner);
+              if (g.score) {
+                xoState.score = g.score;
+                $('xo-score-x').textContent = g.score.X || 0;
+                $('xo-score-d').textContent = g.score.D || 0;
+                $('xo-score-o').textContent = g.score.O || 0;
+              }
+              updateXoStatusText(g.winner || '');
+              renderXO();
+            }
+            if (g.status === 'active' && !xoState.onlineGameId && g.fromUid === currentUser.uid) {
+              xoState.onlineGameId = g.id;
+              $('xo-mode').value = 'online';
+              $('xo-online-bar').classList.remove('hidden');
+              xoState.over = false;
+              showToast('تم قبول تحدّي إكس أو! بدأت اللعبة ❌⭕', 'success');
+            }
+          });
+          if (wrap) {
+            wrap.innerHTML = pending.map(g => `<div class="p-3 rounded-2xl bg-sky-500/15 border border-sky-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-white">⚔️ تحدّي إكس أو من <strong>${escapeHtml(g.fromName || 'طالب')}</strong></span>
+              <div class="flex gap-1.5">
+                <button type="button" data-xo-acc="${g.id}" class="px-3 py-1 rounded-lg bg-emerald-600/50 text-white font-bold cursor-pointer">قبول ✓</button>
+                <button type="button" data-xo-dec="${g.id}" class="px-3 py-1 rounded-lg bg-rose-500/25 text-rose-200 font-bold cursor-pointer">رفض ✗</button>
+              </div>
+            </div>`).join('');
+            wrap.querySelectorAll('[data-xo-acc]').forEach(b => b.addEventListener('click', async () => {
+              const g = pending.find(x => x.id === b.dataset.xoAcc); if (!g) return;
+              const randX = Math.random() < 0.5;
+              const xUid = randX ? g.fromUid : currentUser.uid;
+              const oUid = randX ? currentUser.uid : g.fromUid;
+              const xName = randX ? g.fromName : currentUser.name;
+              const oName = randX ? currentUser.name : g.fromName;
+              await db.collection('chessGames').doc(g.id).update({
+                status: 'active', xUid, oUid, xName, oName,
+                boardJson: JSON.stringify(Array(9).fill('')), turn: 'X', winner: '',
+                score: { X: 0, D: 0, O: 0 }, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              });
+              xoState.onlineGameId = g.id;
+              $('xo-mode').value = 'online';
+              $('xo-online-bar').classList.remove('hidden');
+            }));
+            wrap.querySelectorAll('[data-xo-dec]').forEach(b => b.addEventListener('click', async () => {
+              try { await db.collection('chessGames').doc(b.dataset.xoDec).update({ status: 'declined' }); } catch {}
+            }));
+          }
+        }, () => {});
+    }
+    async function initXO() {
+      xoState.built = true;
+      const mode = $('xo-mode')?.value || 'hard';
+      $('xo-online-bar')?.classList.toggle('hidden', mode !== 'online');
+      populateXoOpponents();
+      if (mode === 'online') {
+        subscribeXoOnline();
+        if (xoState.onlineGameId) {
+          try {
+            await db.collection('chessGames').doc(xoState.onlineGameId).update({
+              boardJson: JSON.stringify(Array(9).fill('')), turn: 'X', winner: '',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          } catch {}
+          return;
+        }
+      }
+      xoState.board = Array(9).fill(''); xoState.turn = 'X'; xoState.over = false;
+      updateXoStatusText('');
       renderXO();
     }
+    $('btn-xo-challenge')?.addEventListener('click', async () => {
+      const toUid = $('xo-opponent-select')?.value;
+      if (!toUid) return showToast('اختر طالباً أولاً', 'error');
+      const peer = allUsers.find(u => u.uid === toUid);
+      try {
+        await db.collection('chessGames').add({
+          gameType: 'xo',
+          players: [currentUser.uid, toUid],
+          fromUid: currentUser.uid, fromName: currentUser.name || 'طالب',
+          toUid, toName: peer?.name || 'طالب',
+          status: 'pending',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast(`تم إرسال تحدّي إكس أو إلى ${peer?.name || 'الطالب'}`, 'success');
+      } catch {
+        showToast('تعذّر إرسال التحدّي — تأكد من نشر قواعد Firestore', 'error');
+      }
+    });
     $('btn-xo-reset')?.addEventListener('click', initXO);
-    $('xo-mode')?.addEventListener('change', initXO);
+    $('xo-mode')?.addEventListener('change', () => { xoState.onlineGameId = null; initXO(); });
 
     // --- C) SNAKES & LADDERS ---
     const SNAKES_MAP = { 98: 78, 95: 75, 93: 73, 87: 24, 64: 60, 62: 19, 54: 34, 47: 26, 16: 6 };
@@ -3845,6 +4010,7 @@
           const pending = [];
           snap.docs.forEach(d => {
             const g = { id: d.id, ...d.data() };
+            if (g.gameType === 'xo') return;
             if (g.status === 'pending' && g.toUid === currentUser.uid) pending.push(g);
             if (g.status === 'active' && chessState.onlineGameId === g.id) {
               try { chessState.board = JSON.parse(g.boardJson); } catch {}
