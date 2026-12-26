@@ -420,6 +420,44 @@
           <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-500/15 border border-violet-400/30 text-violet-200">اللغة العربية فقط</span>
         </div>
 
+        <!-- Teacher 15 GB Personal Drive Publisher (Assignments, Notes, Images, Videos, Live Voice) -->
+        <div id="library-drive-pub-card" class="hidden p-5 rounded-2xl bg-amber-500/10 border border-amber-400/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-amber-200">إرسال واجب / ملاحظة / صورة / فيديو / فويس للطلاب</h4>
+              <p class="text-[11px] text-purple-200/70">يُرفع مباشرة من مساحة Google Drive الخاصة بالأستاذ (15 GB) ويظهر للطلاب فوراً.</p>
+            </div>
+            <button type="button" id="btn-teacher-link-drive" class="px-3.5 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/35 text-[11px] font-extrabold text-sky-100 cursor-pointer flex items-center gap-1.5 shrink-0">
+              <span>☁️</span><span id="teacher-drive-status">ربط Google Drive الأستاذ (15 جيجا)</span>
+            </button>
+          </div>
+          <form id="teacher-publish-form" class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="tpub-category" class="dark-input rounded-xl px-3 py-2 text-xs">
+                <option value="واجب">واجب جديد</option>
+                <option value="ملاحظة">ملاحظة</option>
+                <option value="ملف دراسة">ملف / ورقة عمل</option>
+                <option value="صورة">صورة</option>
+                <option value="فيديو">فيديو</option>
+                <option value="تسجيل صوتي">تسجيل صوتي (فويس)</option>
+              </select>
+              <input id="tpub-title" type="text" maxlength="120" placeholder="العنوان (مثال: واجب القواعد ص 18)" class="dark-input sm:col-span-2 rounded-xl px-3 py-2 text-xs" required />
+            </div>
+            <textarea id="tpub-note" rows="2" maxlength="500" placeholder="ملاحظات أو تعليمات إضافية للطلاب (اختياري)..." class="dark-input w-full rounded-xl px-3 py-2 text-xs resize-none"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[11px] font-bold text-white cursor-pointer flex items-center gap-1.5">
+                <span>📎</span><span id="tpub-file-label">اختيار ملف / صورة / فيديو</span>
+                <input id="tpub-file" type="file" class="hidden" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" />
+              </label>
+              <button type="button" id="btn-tpub-record" class="px-3 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-400/35 text-[11px] font-bold text-rose-100 cursor-pointer flex items-center gap-1.5">
+                <span>🎙️</span><span id="tpub-rec-label">تسجيل فويس مباشر</span>
+              </button>
+              <button type="submit" id="btn-tpub-send" class="mr-auto px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-violet-600 hover:brightness-110 text-xs font-extrabold text-white cursor-pointer shadow-lg">نشر في الواجبات وإشعار الصف</button>
+            </div>
+            <audio id="tpub-voice-preview" controls class="hidden w-full h-9 mt-1"></audio>
+          </form>
+        </div>
+
         <!-- Upload Assignment / Book Card (Visible to Teacher, or styled clearly) -->
         <div id="library-teacher-card" class="hidden p-5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
           <h3 class="text-sm font-extrabold text-white mb-3">إضافة واجب أو ملف (مادة اللغة العربية)</h3>
@@ -1142,57 +1180,12 @@
           <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-violet-600 flex items-center justify-center text-base shadow">👨‍🏫</span>
           <div>
             <h3 class="text-base font-extrabold text-white">لوحة الأستاذ — إدارة الصف</h3>
-            <p class="text-[11px] text-purple-200/65">إرسال واجبات من Google Drive الخاص بك (15 جيجا) · مكالمات · قبول طلبات</p>
+            <p class="text-[11px] text-purple-200/65">قائمة طلاب الصف · كتم وفك الكتم · طلبات تغيير الأسماء</p>
           </div>
         </div>
         <button type="button" id="btn-close-admin" class="text-purple-200/60 hover:text-white cursor-pointer text-lg">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-5">
-        <!-- Quick Actions Row: Live Call + Drive Connection -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button type="button" id="btn-teacher-start-call" class="p-3.5 rounded-2xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/35 text-xs font-extrabold text-emerald-100 cursor-pointer flex items-center justify-center gap-2">
-            <span>📞</span><span>بدء مكالمة صوتية مباشرة مع الصف</span>
-          </button>
-          <button type="button" id="btn-teacher-link-drive" class="p-3.5 rounded-2xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/35 text-xs font-extrabold text-sky-100 cursor-pointer flex items-center justify-center gap-2">
-            <span>☁️</span><span id="teacher-drive-status">ربط Google Drive الأستاذ (15 جيجا)</span>
-          </button>
-          <button type="button" id="btn-teacher-open-poll" class="sm:col-span-2 p-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-xs font-extrabold text-amber-100 cursor-pointer flex items-center justify-center gap-2">
-            <span>◉</span><span>نشر تصويت / سؤال دوائر (خيار واحد مقفول لكل طالب)</span>
-          </button>
-        </div>
-
-        <!-- Teacher Publish Box: Assignments / Images / Videos / Notes / Voice Recorder -->
-        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-sm font-extrabold text-amber-200">إرسال واجب / ملف / صورة / فيديو / فويس للطلاب</h4>
-            <span class="text-[10px] font-bold text-purple-200/70">ينزل مباشرة في "المكتبة والواجبات" من مساحة 15 GB الخاصة بك</span>
-          </div>
-          <form id="teacher-publish-form" class="space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <select id="tpub-category" class="dark-input rounded-xl px-3 py-2 text-xs">
-                <option value="واجب">واجب جديد</option>
-                <option value="ملاحظة">ملاحظة</option>
-                <option value="ملف دراسة">ملف / ورقة عمل</option>
-                <option value="صورة">صورة</option>
-                <option value="فيديو">فيديو</option>
-                <option value="تسجيل صوتي">تسجيل صوتي (فويس)</option>
-              </select>
-              <input id="tpub-title" type="text" maxlength="120" placeholder="العنوان (مثال: واجب القواعد ص 18)" class="dark-input sm:col-span-2 rounded-xl px-3 py-2 text-xs" required />
-            </div>
-            <textarea id="tpub-note" rows="2" maxlength="500" placeholder="ملاحظات أو تعليمات إضافية للطلاب (اختياري)..." class="dark-input w-full rounded-xl px-3 py-2 text-xs resize-none"></textarea>
-            <div class="flex flex-wrap items-center gap-2">
-              <label class="px-3 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[11px] font-bold text-white cursor-pointer flex items-center gap-1.5">
-                <span>📎</span><span id="tpub-file-label">اختيار ملف / صورة / فيديو</span>
-                <input id="tpub-file" type="file" class="hidden" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" />
-              </label>
-              <button type="button" id="btn-tpub-record" class="px-3 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-400/35 text-[11px] font-bold text-rose-100 cursor-pointer flex items-center gap-1.5">
-                <span>🎙️</span><span id="tpub-rec-label">تسجيل فويس مباشر</span>
-              </button>
-              <button type="submit" id="btn-tpub-send" class="mr-auto px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-violet-600 hover:brightness-110 text-xs font-extrabold text-white cursor-pointer shadow-lg">نشر في الواجبات وإشعار الصف</button>
-            </div>
-            <audio id="tpub-voice-preview" controls class="hidden w-full h-9 mt-1"></audio>
-          </form>
-        </div>
         <div>
           <h4 class="text-sm font-extrabold text-amber-200 mb-2.5">طلبات تغيير الأسماء المعلّقة</h4>
           <div id="admin-name-requests-list" class="space-y-2">
@@ -2836,36 +2829,75 @@
     });
 
     // Voice Recording
+    function pickSupportedAudioMime() {
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      for (const m of candidates) {
+        try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; } catch {}
+      }
+      return '';
+    }
+
+    async function uploadVoiceBlobToCloudinary(blob, filename) {
+      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) throw new Error('إعدادات الرفع غير متوفرة');
+      const fd = new FormData();
+      fd.append('file', blob, filename);
+      fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+      let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`, { method: 'POST', body: fd });
+      let data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.secure_url) {
+        const fd2 = new FormData();
+        fd2.append('file', blob, filename);
+        fd2.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+        res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: 'POST', body: fd2 });
+        data = await res.json().catch(() => ({}));
+      }
+      if (!res.ok || !data.secure_url) throw new Error(data?.error?.message || 'تعذّر رفع التسجيل الصوتي');
+      return { url: data.secure_url, name: filename, size: blob.size || 0, type: blob.type || 'audio/webm' };
+    }
+
     $('btn-start-rec').addEventListener('click', async () => {
+      if (currentUser?.role !== 'teacher' && currentUser?.muted && chatMode === 'group') {
+        return showToast('🔇 تم كتمك مؤقتاً من قِبل أ. محمد التخيمي', 'error');
+      }
       if (chatMode === 'dm' && !activeDmRoomId) return showToast('اختر عضواً أولاً', 'error');
-      if (!navigator.mediaDevices?.getUserMedia) return showToast('المتصفح لا يدعم تسجيل الصوت', 'error');
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        return showToast('المتصفح لا يدعم تسجيل الصوت', 'error');
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = []; cancelRec = false; recSeconds = 0;
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) audioChunks.push(ev.data); };
+        const mime = pickSupportedAudioMime();
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
         mediaRecorder.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
+          stream.getTracks().forEach(t => { try { t.stop(); } catch {} });
           clearInterval(recInterval);
           $('chat-recording-bar').classList.add('hidden');
           if (cancelRec || !audioChunks.length) return;
-          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const usedType = mediaRecorder.mimeType || mime || 'audio/webm';
+          const ext = usedType.includes('mp4') ? 'm4a' : (usedType.includes('ogg') ? 'ogg' : 'webm');
+          const blob = new Blob(audioChunks, { type: usedType });
+          const file = new File([blob], `voice-${Date.now()}.${ext}`, { type: usedType });
+          showToast('جاري رفع الفويس...', 'info');
           try {
-            const asset = await uploadFileAsset(blob, `voice-${Date.now()}.webm`);
+            const asset = await uploadVoiceBlobToCloudinary(file, file.name);
             await activeMessagesCol().add({
               senderId: currentUser.uid,
               senderName: currentUser.name || 'عضو',
               senderRole: currentUser.role || 'student',
+              senderAvatar: currentUser.photoURL || '',
               type: 'audio',
               fileUrl: asset.url,
               fileName: asset.name,
               fileSize: asset.size,
               fileType: asset.type,
+              clientCreatedMs: Date.now(),
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
+            showToast('تم إرسال الفويس!', 'success');
           } catch (err) { showToast(err.message || 'تعذّر إرسال الفويس', 'error'); }
         };
-        mediaRecorder.start();
+        mediaRecorder.start(250);
         $('chat-recording-bar').classList.remove('hidden');
         $('rec-timer').textContent = '00:00';
         recInterval = setInterval(() => {
@@ -6402,11 +6434,13 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         tpubRecChunks = [];
-        tpubMediaRec = new MediaRecorder(stream);
-        tpubMediaRec.ondataavailable = ev => { if (ev.data.size > 0) tpubRecChunks.push(ev.data); };
+        const tMime = pickSupportedAudioMime();
+        tpubMediaRec = tMime ? new MediaRecorder(stream, { mimeType: tMime }) : new MediaRecorder(stream);
+        tpubMediaRec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) tpubRecChunks.push(ev.data); };
         tpubMediaRec.onstop = () => {
-          tpubVoiceBlob = new Blob(tpubRecChunks, { type: 'audio/webm' });
-          stream.getTracks().forEach(t => t.stop());
+          const usedType = tpubMediaRec.mimeType || tMime || 'audio/webm';
+          tpubVoiceBlob = new Blob(tpubRecChunks, { type: usedType });
+          stream.getTracks().forEach(t => { try { t.stop(); } catch {} });
           if (prev) {
             prev.src = URL.createObjectURL(tpubVoiceBlob);
             prev.classList.remove('hidden');
@@ -6414,7 +6448,7 @@
           $('tpub-category').value = 'تسجيل صوتي';
           showToast('تم تسجيل الفويس — جاهز للنشر!', 'success');
         };
-        tpubMediaRec.start();
+        tpubMediaRec.start(250);
         if (lbl) lbl.textContent = '⏹️ إيقاف التسجيل';
       } catch {
         showToast('اسمح باستخدام الميكروفون من المتصفح أولاً', 'error');
@@ -6624,10 +6658,14 @@
           if (f.querySelector('#req-new-name')) f.classList.add('hidden');
         });
         $('profile-teacher-reqs-box')?.classList.remove('hidden');
+        $('library-drive-pub-card')?.classList.remove('hidden');
+        $('btn-open-poll')?.classList.remove('hidden');
         const pBadge = $('profile-pending-reqs-badge');
         if (pBadge) pBadge.textContent = String((nameRequests || []).filter(r => r.status === 'pending' || !r.status).length);
       } else {
         $('profile-teacher-reqs-box')?.classList.add('hidden');
+        $('library-drive-pub-card')?.classList.add('hidden');
+        $('btn-open-poll')?.classList.add('hidden');
         document.querySelectorAll('form').forEach(f => {
           if (f.querySelector('#req-new-name')) f.classList.remove('hidden');
         });
