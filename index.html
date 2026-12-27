@@ -444,6 +444,10 @@
               <input id="tpub-title" type="text" maxlength="120" placeholder="العنوان (مثال: واجب القواعد ص 18)" class="dark-input sm:col-span-2 rounded-xl px-3 py-2 text-xs" required />
             </div>
             <textarea id="tpub-note" rows="2" maxlength="500" placeholder="ملاحظات أو تعليمات إضافية للطلاب (اختياري)..." class="dark-input w-full rounded-xl px-3 py-2 text-xs resize-none"></textarea>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-200 cursor-pointer select-none">
+              <input id="tpub-allow-reply" type="checkbox" checked class="w-4 h-4 accent-violet-500 rounded" />
+              <span>السماح للطلاب بالحل المباشر (رد برسالة أو مجموعة صور)</span>
+            </label>
             <div class="flex flex-wrap items-center gap-2">
               <label class="px-3 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[11px] font-bold text-white cursor-pointer flex items-center gap-1.5">
                 <span>📎</span><span id="tpub-file-label">اختيار ملف / صورة / فيديو</span>
@@ -1173,65 +1177,189 @@
   </div>
 
   <!-- ==================== MODAL: TEACHER ADMIN PANEL (Students + Name Requests) ==================== -->
-  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-card w-full max-w-3xl max-h-[85vh] rounded-3xl overflow-hidden flex flex-col">
-      <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-violet-600 flex items-center justify-center text-base shadow">👨‍🏫</span>
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-6xl h-[90vh] rounded-3xl overflow-hidden flex flex-col lg:flex-row bg-[#0f091d] border border-violet-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
+      <!-- Right Sidebar: Student List (like Apex sidebar) -->
+      <aside class="w-full lg:w-64 shrink-0 bg-[#140c26] border-b lg:border-b-0 lg:border-l border-white/[0.08] flex flex-col max-h-[34vh] lg:max-h-full">
+        <div class="p-4 border-b border-white/[0.08] flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-sky-500 flex items-center justify-center text-sm shadow">📊</span>
+            <div class="min-w-0">
+              <h3 class="text-xs font-extrabold text-white truncate">إدارة الصف والطلبات</h3>
+              <p class="text-[10px] text-purple-200/60 truncate">أ. محمد التخيمي ✓</p>
+            </div>
+          </div>
+          <button type="button" id="btn-close-admin" class="lg:hidden text-purple-200/70 hover:text-white cursor-pointer text-lg">✕</button>
+        </div>
+
+        <div class="p-2.5 flex gap-1.5 border-b border-white/[0.06] text-[11px]">
+          <button type="button" data-adm-tab="dash" class="flex-1 py-1.5 rounded-xl bg-violet-600/40 border border-violet-400/40 font-bold text-white cursor-pointer">الطلاب</button>
+          <button type="button" data-adm-tab="reqs" class="flex-1 py-1.5 rounded-xl bg-white/[0.05] font-bold text-purple-200/80 cursor-pointer">الطلبات <span id="adm-reqs-count" class="px-1.5 py-0.2 rounded-full bg-amber-400 text-black text-[9px] font-extrabold">0</span></button>
+        </div>
+
+        <div class="p-2.5 border-b border-white/[0.06]">
+          <input id="adm-student-search" type="text" placeholder="ابحث عن طالب..." class="dark-input w-full rounded-xl px-3 py-1.5 text-xs" />
+        </div>
+
+        <div id="adm-sidebar-students" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+      </aside>
+
+      <!-- Main Analytics Panel (Apex Dark Purple Glass) -->
+      <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <!-- Top Header Bar -->
+        <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3 bg-[#120a22]/80">
+          <div class="min-w-0">
+            <h2 id="adm-main-title" class="text-base sm:text-lg font-extrabold text-white truncate">لوحة متابعة الطالب</h2>
+            <p id="adm-main-sub" class="text-[11px] text-purple-200/60 truncate">اختر أي طالب من القائمة لعرض تفاعله وواجباته وعلامة المشاركة من 90.</p>
+          </div>
+          <button type="button" id="btn-close-admin-desk" class="hidden lg:inline-flex w-8 h-8 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] items-center justify-center text-purple-200 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <!-- Tab 1: Student Dashboard View -->
+        <div id="adm-pane-dash" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          <!-- 4 KPI Cards (Apex style with sparklines & trend arrows) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between"><span class="text-[11px] text-purple-200/70">الرسائل والتفاعل</span><span class="text-emerald-300 text-xs">💬</span></div>
+              <div class="text-2xl font-extrabold text-white" id="kpi-msgs">0</div>
+              <div class="flex items-center justify-between gap-1">
+                <span id="kpi-msgs-trend" class="text-[10px] font-bold text-emerald-300">↗ +0%</span>
+                <svg class="w-16 h-5" viewBox="0 0 64 20" fill="none"><path d="M2 16 Q16 14 26 9 T48 7 T62 3" stroke="#34d399" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between"><span class="text-[11px] text-purple-200/70">الواجبات المُسلّمة</span><span class="text-violet-300 text-xs">📚</span></div>
+              <div class="text-2xl font-extrabold text-white" id="kpi-hw">0</div>
+              <div class="flex items-center justify-between gap-1">
+                <span id="kpi-hw-trend" class="text-[10px] font-bold text-violet-300">↗ +0</span>
+                <svg class="w-16 h-5" viewBox="0 0 64 20" fill="none"><path d="M2 15 Q14 11 26 12 T46 5 T62 4" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between"><span class="text-[11px] text-purple-200/70">علامة المشاركة</span><span class="text-amber-300 text-xs">🏆</span></div>
+              <div class="text-2xl font-extrabold text-amber-200"><span id="kpi-grade">0</span><span class="text-xs text-purple-200/60"> / 90</span></div>
+              <div class="flex items-center gap-1 pt-0.5">
+                <button type="button" data-grade-delta="5" class="px-2 py-0.5 rounded bg-emerald-600/30 hover:bg-emerald-600/50 text-[10px] font-bold text-emerald-200 cursor-pointer">+5</button>
+                <button type="button" data-grade-delta="1" class="px-2 py-0.5 rounded bg-violet-600/35 hover:bg-violet-600/55 text-[10px] font-bold text-white cursor-pointer">+1</button>
+                <button type="button" data-grade-delta="-1" class="px-2 py-0.5 rounded bg-rose-600/25 hover:bg-rose-600/45 text-[10px] font-bold text-rose-200 cursor-pointer">-1</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between"><span class="text-[11px] text-purple-200/70">حالة الطالب</span><span class="text-sky-300 text-xs">🪪</span></div>
+              <div class="text-base font-extrabold text-emerald-300" id="kpi-status">نشط</div>
+              <p class="text-[10px] font-mono text-purple-200/60 truncate" id="kpi-id">—</p>
+            </div>
+          </div>
+
+          <!-- Selected Student Identity Bar -->
+          <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="stu-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-lg font-extrabold text-white shrink-0">ط</div>
+              <div class="min-w-0">
+                <p id="stu-name" class="text-sm font-extrabold text-white truncate">—</p>
+                <p id="stu-email" class="text-[11px] text-purple-200/65 truncate" dir="ltr">—</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-stu-mute" class="px-3 py-1.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-400/30 text-xs font-bold text-rose-100 cursor-pointer">كتم في المجموعة</button>
+              <button type="button" id="btn-stu-dm" class="px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-bold text-white cursor-pointer">مراسلة خاصة</button>
+            </div>
+          </div>
+
+          <!-- Charts Row: Area Engagement Graph + Donut Participation Ring (out of 90) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-extrabold text-white">نشاط الطالب في الموقع مؤخراً</h4>
+                <span class="text-[10px] font-bold text-emerald-300">نسبة التفاعل: <span id="stu-pct-text">0%</span></span>
+              </div>
+              <svg id="stu-area-chart" class="w-full h-36" viewBox="0 0 360 120" preserveAspectRatio="none"></svg>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col items-center justify-center text-center space-y-2">
+              <h4 class="text-xs font-extrabold text-white">عداد علامة المشاركة (من 90)</h4>
+              <div class="relative w-32 h-32">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12"/>
+                  <circle id="stu-donut-arc" cx="60" cy="60" r="48" fill="none" stroke="#a78bfa" stroke-width="12" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="stu-donut-val" class="text-2xl font-extrabold text-white leading-none">0</span>
+                  <span class="text-[10px] font-bold text-purple-200/70">من 90</span>
+                </div>
+              </div>
+              <p class="text-[10px] text-purple-200/60">تزيد تلقائياً كل ما تضيف علامة مشاركة</p>
+            </div>
+          </div>
+
+          <!-- Submitted Assignments by Selected Student -->
+          <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+            <h4 class="text-xs font-extrabold text-amber-200">الواجبات والحلول التي أرسلها الطالب</h4>
+            <div id="stu-hw-list" class="space-y-2 text-xs"></div>
+          </div>
+          <!-- Hidden compatibility tbody for legacy listeners -->
+          <tbody id="admin-students-tbody" class="hidden"></tbody>
+        </div>
+
+        <!-- Tab 2: Pending Name Requests + Quick Notices -->
+        <div id="adm-pane-reqs" class="hidden flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
           <div>
-            <h3 class="text-base font-extrabold text-white">لوحة الأستاذ — إدارة الصف</h3>
-            <p class="text-[11px] text-purple-200/65">قائمة طلاب الصف · كتم وفك الكتم · طلبات تغيير الأسماء</p>
-          </div>
-        </div>
-        <button type="button" id="btn-close-admin" class="text-purple-200/60 hover:text-white cursor-pointer text-lg">✕</button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-5">
-        <div>
-          <h4 class="text-sm font-extrabold text-amber-200 mb-2.5">طلبات تغيير الأسماء المعلّقة</h4>
-          <div id="admin-name-requests-list" class="space-y-2">
-            <p class="text-xs text-purple-200/50">لا توجد طلبات معلّقة حالياً.</p>
-          </div>
-        </div>
-        <div class="p-4 rounded-2xl bg-violet-500/10 border border-violet-400/25 space-y-2.5">
-          <h4 class="text-sm font-extrabold text-violet-200">إرسال إشعار فوري (علامة / واجب / إجراء)</h4>
-          <form id="teacher-notice-form" class="space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <select id="notice-kind" class="dark-input rounded-xl px-3 py-2 text-xs">
-                <option value="علامة نزلت">علامة نزلت</option>
-                <option value="واجب جديد">واجب جديد</option>
-                <option value="إجراء إداري">إجراء إداري</option>
-                <option value="تنبيه عام">تنبيه عام</option>
-              </select>
-              <select id="notice-target" class="dark-input rounded-xl px-3 py-2 text-xs">
-                <option value="all">الكل (الصف كامل)</option>
-              </select>
+            <h4 class="text-sm font-extrabold text-amber-200 mb-2.5">طلبات تغيير الأسماء المعلّقة</h4>
+            <div id="admin-name-requests-list" class="space-y-2">
+              <p class="text-xs text-purple-200/50">لا توجد طلبات معلّقة حالياً.</p>
             </div>
-            <div class="flex gap-2">
-              <input id="notice-text" type="text" maxlength="220" placeholder="مثال: نزلت علامات امتحان الشهر الأول — بالتوفيق!" class="dark-input flex-1 rounded-xl px-3 py-2 text-xs" required />
-              <button type="submit" id="btn-send-notice" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer shrink-0">إرسال</button>
-            </div>
-          </form>
-        </div>
-                <div>
-          <h4 class="text-sm font-extrabold text-white mb-2.5">قائمة طلاب الصف</h4>
-          <div class="overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02]">
-            <table class="w-full text-right text-xs">
-              <thead class="bg-white/[0.05] text-purple-200/80">
-                <tr>
-                  <th class="py-2.5 px-3">الاسم</th>
-                  <th class="py-2.5 px-3">ID</th>
-                  <th class="py-2.5 px-3">الدور</th>
-                  <th class="py-2.5 px-3">إجراء</th>
-                </tr>
-              </thead>
-              <tbody id="admin-students-tbody" class="divide-y divide-white/[0.06]"></tbody>
-            </table>
+          </div>
+          <div class="p-4 rounded-2xl bg-violet-500/10 border border-violet-400/25 space-y-2.5">
+            <h4 class="text-sm font-extrabold text-violet-200">إرسال إشعار فوري (علامة / واجب / إجراء)</h4>
+            <form id="teacher-notice-form" class="space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="notice-kind" class="dark-input rounded-xl px-3 py-2 text-xs">
+                  <option value="علامة نزلت">علامة نزلت</option>
+                  <option value="واجب جديد">واجب جديد</option>
+                  <option value="إجراء إداري">إجراء إداري</option>
+                  <option value="تنبيه عام">تنبيه عام</option>
+                </select>
+                <select id="notice-target" class="dark-input rounded-xl px-3 py-2 text-xs">
+                  <option value="all">الكل (الصف كامل)</option>
+                </select>
+              </div>
+              <div class="flex gap-2">
+                <input id="notice-text" type="text" maxlength="220" placeholder="مثال: نزلت علامات امتحان الشهر الأول — بالتوفيق!" class="dark-input flex-1 rounded-xl px-3 py-2 text-xs" required />
+                <button type="submit" id="btn-send-notice" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer shrink-0">إرسال</button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- ==================== MODAL: HOMEWORK DIRECT REPLY (TEXT / IMAGES) ==================== -->
+  <div id="hw-submit-modal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-lg max-h-[85vh] rounded-3xl overflow-hidden flex flex-col border border-violet-400/30">
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2">
+        <h3 id="hw-modal-title" class="text-sm font-extrabold text-white truncate">حل الواجب</h3>
+        <button type="button" id="btn-close-hw-modal" class="text-purple-200/70 hover:text-white cursor-pointer text-lg">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <form id="hw-submit-form" class="space-y-2.5">
+          <textarea id="hw-reply-text" rows="3" maxlength="800" placeholder="اكتب إجابتك أو ملاحظتك للأستاذ..." class="dark-input w-full rounded-xl px-3 py-2 text-xs resize-none"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[11px] font-bold text-white cursor-pointer">
+              📷 إرفاق صورة أو مجموعة صور
+              <input id="hw-reply-images" type="file" multiple accept="image/*" class="hidden" />
+            </label>
+            <span id="hw-reply-img-count" class="text-[11px] text-purple-200/70">0 صور</span>
+            <button type="submit" id="btn-hw-submit-send" class="mr-auto px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-extrabold text-white cursor-pointer">إرسال الحل</button>
+          </div>
+        </form>
+        <div id="hw-submissions-list" class="space-y-2 pt-2 border-t border-white/[0.08]"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MODAL: IN-SITE MEDIA & FILE PREVIEW ==================== -->
   <div id="media-preview-modal" class="hidden fixed inset-0 z-[70] bg-black/88 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
@@ -1486,6 +1614,12 @@
     let unsubChat = null, unsubSummaries = null, unsubVault = null, unsubUsers = null, unsubDmReqs = null, unsubNameReqs = null;
     let allUsers = [];
     const mutedUidsSet = new Set();
+    let studentGradesMap = {}; // { uid: number (0..90) }
+    let allHwSubmissions = []; // from chessGames where gameType == 'hw_submission'
+    let groupMsgCache = []; // latest group messages for engagement analytics
+    let selectedAdminUid = '';
+    let activeHwSubmitId = '', activeHwSubmitTitle = '';
+    const VERIFIED_BADGE_SVG = `<svg class="inline-block w-3.5 h-3.5 text-sky-400 shrink-0 -mt-0.5 mr-0.5" viewBox="0 0 24 24" fill="currentColor" title="حساب أستاذ موثّق"><path d="M12 2l2.4 2.1 3.2-.3 1.3 2.9 2.9 1.3-.3 3.2L23.6 12l-2.1 2.4.3 3.2-2.9 1.3-1.3 2.9-3.2-.3L12 23.6l-2.4-2.1-3.2.3-1.3-2.9-2.9-1.3.3-3.2L.4 12l2.1-2.4-.3-3.2 2.9-1.3 1.3-2.9 3.2.3L12 2zm-1.1 13.6l5.3-5.3-1.4-1.4-3.9 3.9-1.9-1.9-1.4 1.4 3.3 3.3z"/></svg>`;
     let dmRequests = [];
     let nameRequests = [];
     let libraryFilter = 'الكل';
@@ -2481,6 +2615,7 @@
       const colRef = activeMessagesCol();
       const now = Date.now();
 
+      if (chatMode === 'group') groupMsgCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       box.innerHTML = snap.docs.map(doc => {
         const m = doc.data();
         const mine = m.senderId === currentUser.uid;
@@ -2622,10 +2757,11 @@
                  data-sender="${escapeHtml(m.senderName || 'عضو')}"
                  data-preview="${escapeHtml(previewStr.slice(0, 80))}">
               <div class="flex items-center justify-between gap-3 mb-1">
-                <span class="text-[11px] font-bold ${m.senderRole === 'teacher' ? 'text-amber-300' : 'text-violet-200'}">${escapeHtml(m.senderName || 'عضو')}</span>
+                <span class="inline-flex items-center gap-0.5 text-[11px] font-bold ${m.senderRole === 'teacher' ? 'text-sky-200' : 'text-violet-200'}">${escapeHtml(m.senderName || 'عضو')}${m.senderRole === 'teacher' ? VERIFIED_BADGE_SVG : ''}</span>
                 <div class="flex items-center gap-2 text-[10px] text-purple-200/50">
                   <span>${formatTime(m.createdAt)}${m.editedAt ? ' · تم التعديل' : ''}</span>
                   <button type="button" data-reply="${doc.id}" class="text-violet-200 hover:text-white cursor-pointer font-bold">رد</button>
+                  ${isTeacherUser && chatMode === 'group' && m.senderRole !== 'teacher' && m.senderId && m.senderId !== currentUser.uid ? `<button type="button" data-chat-mute="${escapeHtml(m.senderId)}" class="px-1.5 py-0.5 rounded-md ${mutedUidsSet.has(m.senderId) ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/15 text-rose-300 border border-rose-400/30'} cursor-pointer font-bold">${mutedUidsSet.has(m.senderId) ? 'إلغاء الكتم' : 'كتم'}</button>` : ''}
                   ${canEdit ? `<button type="button" data-edit="${doc.id}" data-created="${createdMs}" class="timed-action text-sky-300 hover:text-sky-200 cursor-pointer font-bold">تعديل</button>` : ''}
                   ${canDelete ? `<button type="button" data-del="${doc.id}" data-created="${createdMs}" class="${isTeacherUser ? '' : 'timed-action '}text-rose-300 hover:text-rose-200 cursor-pointer font-bold">حذف</button>` : ''}
                 </div>
@@ -2993,6 +3129,7 @@
             <div class="flex items-center gap-1.5 pt-2 border-t border-white/[0.06]">
               <button type="button" data-sum-preview="${escapeHtml(s.id)}" class="flex-1 py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 text-xs font-bold text-white border border-violet-400/35 cursor-pointer">معاينة</button>
               <button type="button" data-sum-dl="${escapeHtml(s.id)}" class="px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-xs font-bold text-emerald-100 border border-emerald-400/35 cursor-pointer">تحميل</button>
+              ${s.allowReply ? `<button type="button" data-hw-reply="${escapeHtml(s.id)}" data-hw-title="${escapeHtml(s.title || 'واجب')}" class="px-3 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 text-xs font-bold text-amber-100 border border-amber-400/35 cursor-pointer">${currentUser.role === 'teacher' ? 'الحلول' : 'حل الواجب'}</button>` : ''}
               ${canDel ? `<button type="button" data-delsum="${s.id}" data-driveid="${escapeHtml(s.driveFileId || '')}" data-storage="${escapeHtml(s.storage || '')}" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-200 border border-rose-400/25 cursor-pointer">حذف</button>` : ''}
             </div>
           </div>`;
@@ -6506,6 +6643,7 @@
           uploaderId: currentUser.uid,
           uploaderName: currentUser.name || 'أ. محمد التخيمي',
           isTeacherUpload: true,
+          allowReply: Boolean($('tpub-allow-reply')?.checked),
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         await db.collection('messages').add({
@@ -6714,6 +6852,270 @@
         applyStudentMuteUI();
       }
     }, 800);
+
+  
+    // ==================== APEX STUDENT DASHBOARD, VERIFIED BADGE, INLINE MUTE & HW SUBMISSIONS ====================
+    let unsubGrades = null, unsubHwSubs = null;
+
+    function subscribePortalAnalytics() {
+      if (!db || !currentUser) return;
+      if (!unsubGrades) {
+        unsubGrades = db.collection('chessGames').doc('portal_student_grades').onSnapshot(doc => {
+          studentGradesMap = (doc.exists && doc.data().grades) ? doc.data().grades : {};
+          renderAdminStudents();
+        }, () => {});
+      }
+      if (!unsubHwSubs) {
+        unsubHwSubs = db.collection('chessGames').where('gameType', '==', 'hw_submission').limit(200).onSnapshot(snap => {
+          allHwSubmissions = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          renderAdminStudents();
+          if (activeHwSubmitId) renderHwModalSubmissions();
+        }, () => {});
+      }
+    }
+
+    // Inline Mute/Unmute right next to student messages in Group Chat
+    $('chat-messages')?.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-chat-mute]');
+      if (!btn || currentUser?.role !== 'teacher') return;
+      const uid = btn.dataset.chatMute;
+      const nextMuted = !mutedUidsSet.has(uid);
+      if (nextMuted) mutedUidsSet.add(uid); else mutedUidsSet.delete(uid);
+      try {
+        await db.collection('chessGames').doc('portal_muted_users').set({
+          gameType: 'muted_users',
+          uids: [...mutedUidsSet],
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast(nextMuted ? 'تم كتم الطالب عن الشات الجماعي' : 'تم إلغاء كتم الطالب', 'success');
+        if (typeof renderAdminStudents === 'function') renderAdminStudents();
+      } catch (err) {
+        if (nextMuted) mutedUidsSet.delete(uid); else mutedUidsSet.add(uid);
+        showToast('تعذّر تحديث حالة الكتم', 'error');
+      }
+    });
+
+    // Replace renderAdminStudents with full Apex Student Dashboard renderer
+    renderAdminStudents = function() {
+      const list = $('adm-sidebar-students');
+      if (!list) return;
+      const q = ($('adm-student-search')?.value || '').trim().toLowerCase();
+      const students = allUsers.filter(u => u.role !== 'teacher' && (!q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)));
+      if (!selectedAdminUid || !allUsers.some(u => u.uid === selectedAdminUid && u.role !== 'teacher')) {
+        selectedAdminUid = students[0]?.uid || '';
+      }
+      const pendReqs = (nameRequests || []).filter(r => r.status === 'pending' || !r.status).length;
+      if ($('adm-reqs-count')) $('adm-reqs-count').textContent = String(pendReqs);
+
+      list.innerHTML = students.map(u => {
+        const active = u.uid === selectedAdminUid;
+        const muted = mutedUidsSet.has(u.uid);
+        const init = (u.name || 'ط').trim().slice(0, 1);
+        return `<button type="button" data-pick-stu="${escapeHtml(u.uid)}" class="w-full p-2.5 rounded-xl flex items-center gap-2.5 text-right cursor-pointer transition ${active ? 'bg-violet-600/35 border border-violet-400/45 text-white' : 'hover:bg-white/[0.06] border border-transparent text-purple-100/85'}">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/80 to-fuchsia-600/70 flex items-center justify-center text-xs font-extrabold text-white shrink-0">${escapeHtml(init)}</div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold truncate">${escapeHtml(u.name || 'طالب')}</p>
+            <p class="text-[10px] ${muted ? 'text-rose-300' : 'text-emerald-300'}">${muted ? '🔇 مكتوم' : '● نشط'}</p>
+          </div>
+        </button>`;
+      }).join('') || '<p class="text-xs text-purple-200/50 text-center py-4">لا يوجد طلاب مطابقين</p>';
+
+      list.querySelectorAll('[data-pick-stu]').forEach(b => b.addEventListener('click', () => {
+        selectedAdminUid = b.dataset.pickStu;
+        renderAdminStudents();
+      }));
+
+      const stu = allUsers.find(u => u.uid === selectedAdminUid);
+      if (!stu) return;
+      const stuMsgs = groupMsgCache.filter(m => m.senderId === stu.uid).length;
+      const totalMsgs = Math.max(1, groupMsgCache.length);
+      const pct = Math.min(100, Math.round((stuMsgs / totalMsgs) * 100));
+      const stuHw = allHwSubmissions.filter(h => h.studentUid === stu.uid);
+      const grade = Math.max(0, Math.min(90, Number(studentGradesMap[stu.uid] || 0)));
+      const muted = mutedUidsSet.has(stu.uid);
+
+      $('stu-avatar').textContent = (stu.name || 'ط').trim().slice(0, 1);
+      $('stu-name').textContent = stu.name || 'طالب';
+      $('stu-email').textContent = stu.email || 'بدون بريد مسجل';
+      $('kpi-msgs').textContent = String(stuMsgs);
+      $('kpi-msgs-trend').textContent = `↗ ${pct}% من آخر الرسائل`;
+      $('kpi-hw').textContent = String(stuHw.length);
+      $('kpi-hw-trend').textContent = stuHw.length ? `↗ ${stuHw.length} حل مرفوع` : 'لا يوجد حلول بعد';
+      $('kpi-grade').textContent = String(grade);
+      $('kpi-status').textContent = muted ? 'مكتوم 🔇' : 'نشط ●';
+      $('kpi-status').className = `text-base font-extrabold ${muted ? 'text-rose-300' : 'text-emerald-300'}`;
+      $('kpi-id').textContent = stu.studentId || '—';
+      $('stu-pct-text').textContent = `${pct}%`;
+
+      const muteBtn = $('btn-stu-mute');
+      if (muteBtn) {
+        muteBtn.textContent = muted ? 'إلغاء الكتم' : 'كتم في المجموعة';
+        muteBtn.className = muted
+          ? 'px-3 py-1.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/45 border border-emerald-400/35 text-xs font-bold text-emerald-100 cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-400/30 text-xs font-bold text-rose-100 cursor-pointer';
+      }
+
+      // Donut participation ring (out of 90)
+      const circ = 301.6;
+      const offset = circ * (1 - grade / 90);
+      const arc = $('stu-donut-arc');
+      if (arc) {
+        arc.setAttribute('stroke-dashoffset', String(offset.toFixed(1)));
+        arc.setAttribute('stroke', grade >= 70 ? '#34d399' : (grade >= 45 ? '#a78bfa' : '#fbbf24'));
+      }
+      if ($('stu-donut-val')) $('stu-donut-val').textContent = String(grade);
+
+      // Area chart based on messages + hw + grade
+      const chart = $('stu-area-chart');
+      if (chart) {
+        const pts = [
+          Math.max(12, Math.min(95, 18 + stuHw.length * 8)),
+          Math.max(15, Math.min(95, 22 + Math.round(pct * 0.6))),
+          Math.max(20, Math.min(95, 28 + Math.round(grade * 0.5))),
+          Math.max(18, Math.min(95, 34 + stuMsgs * 4)),
+          Math.max(22, Math.min(98, 40 + stuHw.length * 10 + pct))
+        ];
+        const coords = pts.map((v, i) => [i * 90, 112 - v]);
+        const lineD = coords.map((p, i) => (i === 0 ? `M${p[0]} ${p[1]}` : `L${p[0]} ${p[1]}`)).join(' ');
+        const areaD = `${lineD} L360 118 L0 118 Z`;
+        chart.innerHTML = `<defs><linearGradient id="apexGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.45"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.02"/></linearGradient></defs>
+          <path d="${areaD}" fill="url(#apexGrad)"/>
+          <path d="${lineD}" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          ${coords.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#34d399" stroke="#0f091d" stroke-width="2"/>`).join('')}`;
+      }
+
+      // Homework submissions list for this student
+      const hwList = $('stu-hw-list');
+      if (hwList) {
+        hwList.innerHTML = stuHw.map(h => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-1.5">
+          <div class="flex items-center justify-between"><strong class="text-amber-200">${escapeHtml(h.assignmentTitle || 'واجب')}</strong><span class="text-[10px] text-purple-200/55">${h.ts ? new Date(h.ts).toLocaleDateString('ar-JO') : ''}</span></div>
+          ${h.text ? `<p class="text-white/90">${escapeHtml(h.text)}</p>` : ''}
+          ${(h.imageUrls || []).length ? `<div class="flex flex-wrap gap-1.5">${h.imageUrls.map(u => `<img src="${escapeHtml(u)}" class="w-16 h-16 object-cover rounded-lg border border-white/15 cursor-pointer" data-preview-url="${escapeHtml(u)}" data-preview-name="حل واجب" data-preview-type="image/jpeg" />`).join('')}</div>` : ''}
+        </div>`).join('') || '<p class="text-purple-200/50 text-center py-4">لم يرسل هذا الطالب أي حلول واجبات بعد.</p>';
+      }
+    };
+
+    // Dashboard controls
+    $('btn-close-admin-desk')?.addEventListener('click', () => $('admin-modal')?.classList.add('hidden'));
+    $('adm-student-search')?.addEventListener('input', renderAdminStudents);
+    document.querySelectorAll('[data-adm-tab]').forEach(btn => btn.addEventListener('click', () => {
+      const t = btn.dataset.admTab;
+      $('adm-pane-dash')?.classList.toggle('hidden', t !== 'dash');
+      $('adm-pane-reqs')?.classList.toggle('hidden', t !== 'reqs');
+      document.querySelectorAll('[data-adm-tab]').forEach(b => {
+        b.className = b === btn
+          ? 'flex-1 py-1.5 rounded-xl bg-violet-600/40 border border-violet-400/40 font-bold text-white cursor-pointer'
+          : 'flex-1 py-1.5 rounded-xl bg-white/[0.05] font-bold text-purple-200/80 cursor-pointer';
+      });
+    }));
+
+    document.querySelectorAll('[data-grade-delta]').forEach(btn => btn.addEventListener('click', async () => {
+      if (!selectedAdminUid || currentUser?.role !== 'teacher') return;
+      const delta = Number(btn.dataset.gradeDelta || 0);
+      const cur = Number(studentGradesMap[selectedAdminUid] || 0);
+      const next = Math.max(0, Math.min(90, cur + delta));
+      studentGradesMap[selectedAdminUid] = next;
+      renderAdminStudents();
+      try {
+        await db.collection('chessGames').doc('portal_student_grades').set({
+          gameType: 'student_grades',
+          grades: studentGradesMap,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      } catch {
+        showToast('تعذّر حفظ العلامة', 'error');
+      }
+    }));
+
+    $('btn-stu-mute')?.addEventListener('click', async () => {
+      if (!selectedAdminUid || currentUser?.role !== 'teacher') return;
+      const nextMuted = !mutedUidsSet.has(selectedAdminUid);
+      if (nextMuted) mutedUidsSet.add(selectedAdminUid); else mutedUidsSet.delete(selectedAdminUid);
+      try {
+        await db.collection('chessGames').doc('portal_muted_users').set({
+          gameType: 'muted_users',
+          uids: [...mutedUidsSet],
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        renderAdminStudents();
+        showToast(nextMuted ? 'تم كتم الطالب' : 'تم إلغاء كتم الطالب', 'success');
+      } catch {}
+    });
+
+    $('btn-stu-dm')?.addEventListener('click', () => {
+      if (!selectedAdminUid) return;
+      $('admin-modal')?.classList.add('hidden');
+      const tabChat = document.querySelector('[data-tab="chat"]');
+      if (tabChat) tabChat.click();
+      setTimeout(() => {
+        const stu = allUsers.find(u => u.uid === selectedAdminUid);
+        if (stu && typeof openDirectMessage === 'function') openDirectMessage(stu);
+      }, 150);
+    });
+
+    // Homework Direct Reply Modal
+    function renderHwModalSubmissions() {
+      const box = $('hw-submissions-list');
+      if (!box) return;
+      const list = allHwSubmissions.filter(h => h.assignmentId === activeHwSubmitId && (currentUser?.role === 'teacher' || h.studentUid === currentUser?.uid));
+      box.innerHTML = list.map(h => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-1.5 text-xs">
+        <div class="flex items-center justify-between"><strong class="text-violet-200">${escapeHtml(h.studentName || 'طالب')}</strong><span class="text-[10px] text-purple-200/55">${h.ts ? new Date(h.ts).toLocaleString('ar-JO') : ''}</span></div>
+        ${h.text ? `<p class="text-white/90">${escapeHtml(h.text)}</p>` : ''}
+        ${(h.imageUrls || []).length ? `<div class="flex flex-wrap gap-1.5">${h.imageUrls.map(u => `<img src="${escapeHtml(u)}" class="w-20 h-20 object-cover rounded-lg border border-white/15 cursor-pointer" data-preview-url="${escapeHtml(u)}" data-preview-name="حل واجب" data-preview-type="image/jpeg" />`).join('')}</div>` : ''}
+      </div>`).join('') || '<p class="text-xs text-purple-200/50 text-center py-3">لا توجد حلول مرسلة بعد.</p>';
+    }
+
+    $('summaries-grid')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-hw-reply]');
+      if (!btn) return;
+      activeHwSubmitId = btn.dataset.hwReply;
+      activeHwSubmitTitle = btn.dataset.hwTitle || 'واجب';
+      $('hw-modal-title').textContent = `حل الواجب: ${activeHwSubmitTitle}`;
+      $('hw-submit-form')?.classList.toggle('hidden', currentUser?.role === 'teacher');
+      $('hw-submit-modal')?.classList.remove('hidden');
+      subscribePortalAnalytics();
+      renderHwModalSubmissions();
+    });
+    $('btn-close-hw-modal')?.addEventListener('click', () => $('hw-submit-modal')?.classList.add('hidden'));
+    $('hw-reply-images')?.addEventListener('change', e => {
+      $('hw-reply-img-count').textContent = `${(e.target.files || []).length} صور`;
+    });
+    $('hw-submit-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!activeHwSubmitId || !currentUser) return;
+      const text = ($('hw-reply-text')?.value || '').trim();
+      const files = [...($('hw-reply-images')?.files || [])];
+      if (!text && !files.length) return showToast('اكتب رسالة أو أرفق صورة واحدة على الأقل', 'error');
+      const btn = $('btn-hw-submit-send');
+      btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+      try {
+        const imageUrls = [];
+        for (const f of files.slice(0, 6)) {
+          const up = await uploadFileAsset(f, f.name);
+          if (up?.url) imageUrls.push(up.url);
+        }
+        await db.collection('chessGames').add({
+          gameType: 'hw_submission',
+          assignmentId: activeHwSubmitId,
+          assignmentTitle: activeHwSubmitTitle,
+          studentUid: currentUser.uid,
+          studentName: currentUser.name || 'طالب',
+          text,
+          imageUrls,
+          ts: Date.now()
+        });
+        $('hw-reply-text').value = '';
+        $('hw-reply-images').value = '';
+        $('hw-reply-img-count').textContent = '0 صور';
+        showToast('تم إرسال حل الواجب للأستاذ بنجاح!', 'success');
+      } catch (err) {
+        showToast(err.message || 'تعذّر إرسال الحل', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'إرسال الحل';
+      }
+    });
+
+    setInterval(() => { if (currentUser) subscribePortalAnalytics(); }, 1200);
 
   </script>
 </body>
