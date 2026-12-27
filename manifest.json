@@ -1,0 +1,11 @@
+{
+  "name": "صفّنا — Class 10-A Arabic",
+  "short_name": "صفّنا 10-A",
+  "description": "بوابة الصف العاشر أ لمادة اللغة العربية",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e0a1f",
+  "theme_color": "#0e0a1f",
+  "lang": "ar",
+  "dir": "rtl"
+}
